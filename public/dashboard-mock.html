@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bridgedays · Dashboard Mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,18..72,400;1,18..72,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0d;
+    --bg-card: #14141a;
+    --bg-card-hover: #1a1a22;
+    --bg-elev: #1e1e28;
+    --bg-sidebar: #0e0e13;
+    --border: #25252f;
+    --border-strong: #33333d;
+    --text: #f5f5f7;
+    --text-dim: #a8a8b3;
+    --text-faded: #6a6a76;
+    --accent: #d8c89a;
+    --accent-strong: #e8d8b0;
+    --accent-soft: rgba(216, 200, 154, 0.12);
+    --accent2: #5a8aa8;
+    --phase-sweet: #7aab63;
+    --phase-dream: #7a7a86;
+    --phase-decide: #d89456;
+    --phase-last: #d6764a;
+    --phase-late: #6a6a76;
+    --phase-now: #7aaecc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11";
+    min-height: 100vh;
+  }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  em.italic { font-family: "Newsreader", serif; font-style: italic; font-weight: 400; color: var(--accent); }
+
+  /* ────────── SCREEN SWITCHING ────────── */
+  .screen { display: none; }
+  body[data-screen="login"]  .screen-login    { display: block; }
+  body[data-screen="home"]   .screen-app      { display: grid; }
+  body[data-screen="home"]   .home-content    { display: block; }
+  body[data-screen="detail"] .screen-app      { display: grid; }
+  body[data-screen="detail"] .detail-content  { display: block; }
+  .home-content, .detail-content { display: none; }
+
+  /* ────────── ENTRY-PAGE (ehemals Login) ────────── */
+  .entry-wrap {
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Subtiles Atmosphäre-Backdrop */
+  .entry-bg-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 70% 40%, rgba(216, 200, 154, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 20% 70%, rgba(90, 138, 168, 0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .entry-header {
+    position: relative;
+    z-index: 10;
+    padding: 24px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .entry-logo {
+    font-family: "Inter", sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .entry-logo .dot { color: var(--accent); }
+  .entry-header-right { display: flex; align-items: center; gap: 28px; }
+  .entry-nav-link {
+    font-size: 13px;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.15s;
+    cursor: pointer;
+  }
+  .entry-nav-link:hover { color: var(--text); }
+  .entry-login-btn {
+    background: none;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .entry-login-btn:hover { border-color: var(--accent); background: rgba(216, 200, 154, 0.06); }
+  .entry-login-btn svg { width: 12px; height: 12px; opacity: 0.7; }
+
+  .entry-main {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 64px;
+    padding: 80px 40px 64px;
+    max-width: 1320px;
+    margin: 0 auto;
+    width: 100%;
+    align-items: center;
+  }
+
+  .entry-hero { }
+  .entry-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+  }
+  .entry-eyebrow::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+  .entry-hero h1 {
+    font-size: clamp(40px, 5.5vw, 64px);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+  .entry-hero h1 em {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .entry-hero .lead {
+    font-size: 18px;
+    color: var(--text-dim);
+    line-height: 1.55;
+    margin-bottom: 40px;
+    max-width: 500px;
+  }
+  .entry-cta {
+    display: flex;
+    gap: 8px;
+    max-width: 460px;
+    margin-bottom: 14px;
+  }
+  .entry-cta input {
+    flex: 1;
+    padding: 14px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .entry-cta input:focus { border-color: var(--accent); }
+  .entry-cta input::placeholder { color: var(--text-faded); }
+  .entry-cta button {
+    padding: 14px 22px;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .entry-cta button:hover { background: var(--accent-strong); }
+  .entry-cta button:active { transform: translateY(1px); }
+  .entry-cta-meta {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-faded);
+  }
+  .entry-cta-meta a {
+    color: var(--text-dim);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+    cursor: pointer;
+    margin-left: 6px;
+  }
+  .entry-cta-meta a:hover { color: var(--text); text-decoration-color: var(--accent); }
+
+  /* Floating Dashboard Preview */
+  .entry-preview {
+    position: relative;
+    height: 480px;
+    perspective: 1400px;
+  }
+  .preview-card {
+    position: absolute;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.25);
+    backface-visibility: hidden;
+    transition: transform 0.4s ease;
+    animation: floatUp 8s ease-in-out infinite alternate;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0px) translateZ(0); }
+    100% { transform: translateY(-6px) translateZ(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .preview-card { animation: none; }
+  }
+  /* Card 1 — Status Allerheiligen */
+  .preview-card-1 {
+    top: 0;
+    left: 0;
+    width: 320px;
+    transform: rotate(-2deg) translateX(0);
+    z-index: 3;
+    animation-delay: 0s;
+  }
+  /* Card 2 — Hebel Stat */
+  .preview-card-2 {
+    top: 80px;
+    right: 0;
+    width: 290px;
+    transform: rotate(3deg) translateX(0);
+    z-index: 2;
+    animation-delay: -3s;
+  }
+  /* Card 3 — Phase Tracker */
+  .preview-card-3 {
+    bottom: 30px;
+    left: 60px;
+    width: 360px;
+    transform: rotate(-1deg);
+    z-index: 4;
+    animation-delay: -5s;
+  }
+  /* Card 4 — Map snippet */
+  .preview-card-4 {
+    bottom: 0;
+    right: 30px;
+    width: 240px;
+    transform: rotate(2deg);
+    z-index: 1;
+    animation-delay: -1.5s;
+  }
+
+  .preview-card-eyebrow {
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+    margin-bottom: 8px;
+  }
+  .preview-card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .preview-card-title {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .preview-card-title em { font-family: "Newsreader", serif; font-style: italic; color: var(--accent); font-weight: 400; }
+  .preview-card-meta {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    color: var(--text-faded);
+  }
+  .preview-card-foot {
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .preview-card-foot .phase { font-size: 10px; }
+  .preview-card-foot .phase-dot { width: 6px; height: 6px; }
+
+  .preview-hebel-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .preview-hebel-item { flex: 1; }
+  .preview-hebel-num {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 26px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .preview-hebel-lbl {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+  }
+
+  /* Phase tracker mini */
+  .preview-phase-track {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+    margin-top: 12px;
+  }
+  .preview-phase-step {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+  .preview-phase-step.done { background: var(--phase-late); opacity: 0.4; }
+  .preview-phase-step.now { background: var(--phase-sweet); }
+
+  /* Mini map */
+  .preview-map {
+    height: 80px;
+    border-radius: 6px;
+    background: radial-gradient(ellipse at 50% 60%, #1a2331 0%, #0a0e16 70%);
+    position: relative;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .preview-map-dot {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+  .preview-map-dot.center { background: var(--accent); top: 50%; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 3px rgba(216, 200, 154, 0.2); }
+
+  /* Pillars */
+  .entry-pillars {
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid var(--border);
+    padding: 32px 40px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    max-width: 1320px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .entry-pillar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .entry-pillar-num {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .entry-pillar-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.005em;
+  }
+  .entry-pillar-sub {
+    font-size: 12.5px;
+    color: var(--text-faded);
+    line-height: 1.5;
+  }
+
+  .entry-footer {
+    position: relative;
+    z-index: 2;
+    padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-faded);
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .entry-footer-meta {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 12px;
+  }
+  .entry-footer-links { display: flex; gap: 20px; }
+  .entry-footer-links a {
+    color: var(--text-faded);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .entry-footer-links a:hover { color: var(--text); }
+
+  @media (max-width: 980px) {
+    .entry-main { grid-template-columns: 1fr; padding: 48px 24px; }
+    .entry-preview { height: 380px; }
+    .preview-card-1 { width: 260px; }
+    .preview-card-2 { width: 240px; }
+    .preview-card-3 { width: 290px; }
+    .preview-card-4 { width: 200px; }
+    .entry-pillars { grid-template-columns: 1fr; gap: 20px; padding: 24px; }
+    .entry-header { padding: 20px 24px; }
+  }
+  @media (max-width: 540px) {
+    .entry-cta { flex-direction: column; }
+    .entry-cta button { width: 100%; }
+    .entry-preview { display: none; }
+  }
+
+  /* ────────── LOGIN MODAL ────────── */
+  .login-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .login-modal.open { display: flex; }
+  .login-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 10, 13, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .login-modal-card {
+    position: relative;
+    background: var(--bg-card);
+    border-left: 1px solid var(--border);
+    width: 100%;
+    max-width: 420px;
+    height: 100vh;
+    padding: 40px 36px 32px;
+    overflow-y: auto;
+    animation: slideIn 0.25s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .login-modal-close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+  }
+  .login-modal-close:hover { background: var(--bg-card-hover); color: var(--text); }
+  .login-modal-close svg { width: 14px; height: 14px; }
+  .login-modal-card .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .login-modal-card h2 {
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .login-modal-card h2 em {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .login-modal-sub {
+    font-size: 14px;
+    color: var(--text-dim);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+  .login-modal-card .sso-btn {
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .login-modal-card .sso-btn:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+  .login-modal-card .sso-btn svg { width: 14px; height: 14px; color: var(--text); opacity: 0.85; }
+  .login-modal-card .sso-divider {
+    margin: 18px 0;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+    position: relative;
+  }
+  .login-modal-card .sso-divider::before, .login-modal-card .sso-divider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 32%;
+    height: 1px;
+    background: var(--border);
+  }
+  .login-modal-card .sso-divider::before { left: 0; }
+  .login-modal-card .sso-divider::after { right: 0; }
+  .login-modal-card .magic-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13.5px;
+    font-family: inherit;
+    outline: none;
+    margin-bottom: 8px;
+  }
+  .login-modal-card .magic-input::placeholder { color: var(--text-faded); }
+  .login-modal-card .magic-input:focus { border-color: var(--accent); }
+  .login-modal-card .magic-btn {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    color: var(--bg);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .login-modal-card .magic-btn:hover { background: var(--accent-strong); }
+  .login-modal-trust {
+    margin-top: auto;
+    padding-top: 28px;
+    font-size: 11.5px;
+    color: var(--text-faded);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  /* ────────── APP SHELL ────────── */
+  .screen-app {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidebar-logo {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    padding: 6px 12px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .sidebar-logo .dot { color: var(--accent); }
+  .sidebar-section {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+    padding: 16px 12px 8px;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    color: var(--text-dim);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+    text-decoration: none;
+    user-select: none;
+  }
+  .sidebar-item:hover { background: var(--bg-card); color: var(--text); }
+  .sidebar-item.active { background: var(--bg-card); color: var(--text); }
+  .sidebar-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.8; }
+  .sidebar-item .badge {
+    margin-left: auto;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 600;
+  }
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 12px;
+  }
+  .sidebar-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d8c89a, #a08560);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--bg);
+    flex-shrink: 0;
+  }
+  .sidebar-avatar-meta { flex: 1; min-width: 0; }
+  .sidebar-avatar-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .sidebar-avatar-mail { font-size: 11px; color: var(--text-faded); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Main */
+  .main {
+    overflow-x: hidden;
+    background: var(--bg);
+  }
+  .topbar {
+    height: 56px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    gap: 16px;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(6px);
+  }
+  .topbar-search {
+    flex: 1;
+    max-width: 480px;
+    position: relative;
+  }
+  .topbar-search input {
+    width: 100%;
+    padding: 8px 14px 8px 36px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+  }
+  .topbar-search input::placeholder { color: var(--text-faded); }
+  .topbar-search input:focus { border-color: var(--accent); }
+  .topbar-search svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    color: var(--text-faded);
+  }
+  .topbar-spacer { flex: 1; }
+  .topbar-kbd {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--text-faded);
+    padding: 3px 7px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--bg-card);
+  }
+  .topbar-actions { display: flex; gap: 12px; align-items: center; }
+  .topbar-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .topbar-icon:hover { background: var(--bg-card); color: var(--text); }
+  .topbar-icon svg { width: 16px; height: 16px; }
+
+  .main-content { padding: 32px 40px 64px; max-width: 1320px; }
+
+  /* Heute-Header */
+  .today-header {
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .today-greeting { }
+  .today-greeting .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+    margin-bottom: 6px;
+  }
+  .today-greeting h1 {
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    line-height: 1.15;
+  }
+  .today-greeting h1 em {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .today-kw {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    color: var(--text-faded);
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-card);
+  }
+
+  /* Section Title */
+  .section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 36px 0 18px;
+  }
+  .section-title h2 {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .section-title .meta {
+    font-size: 12px;
+    color: var(--text-faded);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+  }
+
+  /* Booking-Prio-Box */
+  .prio-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 32px;
+  }
+  .prio-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .prio-head-left { display: flex; align-items: center; gap: 12px; }
+  .prio-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .prio-icon svg { width: 14px; height: 14px; }
+  .prio-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .prio-title em { font-family: "Newsreader", serif; font-style: italic; color: var(--accent); font-weight: 400; }
+  .prio-count {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--text-faded);
+  }
+  .prio-list { display: flex; flex-direction: column; gap: 2px; }
+  .prio-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: padding 0.15s;
+  }
+  .prio-item:hover { padding-left: 6px; }
+  .prio-item:last-child { border-bottom: none; }
+  .prio-urgency {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .urgency-now { background: rgba(214, 118, 74, 0.15); color: var(--phase-last); }
+  .urgency-week { background: rgba(216, 148, 86, 0.15); color: var(--phase-decide); }
+  .urgency-month { background: rgba(122, 171, 99, 0.15); color: var(--phase-sweet); }
+  .prio-action {
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .prio-action em { font-family: "Newsreader", serif; font-style: italic; color: var(--text-dim); font-weight: 400; }
+  .prio-when {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--text-faded);
+  }
+  .prio-arrow { color: var(--text-faded); transition: transform 0.15s, color 0.15s; }
+  .prio-item:hover .prio-arrow { color: var(--accent); transform: translateX(2px); }
+
+  /* Status-Cards-Grid */
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 980px) { .status-grid { grid-template-columns: 1fr; } }
+
+  .status-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 22px 24px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .status-card:hover { background: var(--bg-card-hover); border-color: var(--border-strong); transform: translateY(-2px); }
+  .status-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .status-card-name {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .status-card-name em { font-family: "Newsreader", serif; font-style: italic; color: var(--accent); font-weight: 400; }
+  .status-card-countdown {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--text-faded);
+    text-align: right;
+  }
+  .status-card-date {
+    font-size: 12px;
+    color: var(--text-faded);
+    margin-bottom: 18px;
+    font-family: "JetBrains Mono", monospace;
+  }
+  .status-card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .status-card-hebel {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .status-card-hebel strong { color: var(--accent); font-weight: 500; }
+
+  /* Phase Badge (in Dashboard) */
+  .phase {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .phase-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .phase-sweet { color: var(--phase-sweet); }
+  .phase-dream { color: var(--phase-dream); }
+  .phase-decide { color: var(--phase-decide); }
+  .phase-last { color: var(--phase-last); }
+  .phase-late { color: var(--phase-late); }
+  .phase-now { color: var(--phase-now); }
+  .phase-sweet .phase-dot {
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(122, 171, 99, 0.55); }
+    50%      { opacity: 0.5; transform: scale(0.85); box-shadow: 0 0 0 5px rgba(122, 171, 99, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phase-sweet .phase-dot { animation: none; }
+  }
+
+  /* Stats-Reihe */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 980px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 22px;
+  }
+  .stat-card .label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+    margin-bottom: 12px;
+  }
+  .stat-value {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-value .sub {
+    font-size: 14px;
+    color: var(--text-faded);
+    font-weight: 400;
+  }
+  .stat-trend {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+  }
+  .stat-trend strong { color: var(--phase-sweet); font-weight: 500; }
+  .stat-bar {
+    margin-top: 14px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* Year Timeline */
+  .timeline-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 32px;
+  }
+  .timeline-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .timeline-head h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .timeline-head .meta {
+    font-size: 11px;
+    color: var(--text-faded);
+    font-family: "JetBrains Mono", monospace;
+  }
+  .timeline-track {
+    position: relative;
+    height: 80px;
+    padding: 24px 0 32px;
+  }
+  .timeline-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--border-strong);
+  }
+  .timeline-months {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+  }
+  .timeline-months span { text-align: center; }
+  .timeline-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-card);
+    cursor: pointer;
+  }
+  .timeline-marker-label {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    color: var(--text-faded);
+  }
+  .timeline-today {
+    position: absolute;
+    top: -8px;
+    bottom: 24px;
+    width: 1px;
+    background: var(--accent);
+    opacity: 0.85;
+  }
+  .timeline-today::before {
+    content: "HEUTE";
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+
+  /* Vorschlags-Cards (Mini, in Home) */
+  .vorschlag-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 980px) { .vorschlag-mini-grid { grid-template-columns: 1fr; } }
+
+  .vorschlag-mini {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.15s;
+    display: flex;
+    flex-direction: column;
+  }
+  .vorschlag-mini:hover { transform: translateY(-3px); border-color: var(--border-strong); }
+  .vorschlag-mini-img {
+    aspect-ratio: 16/10;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+  }
+  .vorschlag-mini-img::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 60%, rgba(20, 20, 26, 0.85) 100%);
+  }
+  .vorschlag-mini-body { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; }
+  .vorschlag-mini-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .vorschlag-mini-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .vorschlag-mini-sub {
+    font-size: 12px;
+    color: var(--text-faded);
+    flex: 1;
+    margin-bottom: 12px;
+  }
+  .vorschlag-mini-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .vorschlag-mini-price {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* ────────── DETAIL SCREEN ────────── */
+
+  /* Breadcrumb */
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-faded);
+    margin-bottom: 20px;
+  }
+  .breadcrumb a { color: var(--text-faded); text-decoration: none; cursor: pointer; transition: color 0.15s; }
+  .breadcrumb a:hover { color: var(--text); }
+  .breadcrumb svg { width: 12px; height: 12px; opacity: 0.5; }
+  .breadcrumb .current { color: var(--text); }
+
+  /* Detail Hero */
+  .detail-hero {
+    margin-bottom: 32px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .detail-hero h1 {
+    font-size: 40px;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    margin-bottom: 12px;
+  }
+  .detail-hero h1 em {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .detail-hero-sub {
+    font-size: 15px;
+    color: var(--text-dim);
+    max-width: 580px;
+  }
+  .detail-hero-meta {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+  }
+  .detail-hero-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .detail-hero-stat-value {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .detail-hero-stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+  }
+
+  /* Phase Tracker */
+  .phase-tracker {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+  .phase-tracker-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  .phase-tracker-head h3 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .phase-tracker-current {
+    font-size: 13px;
+    color: var(--text);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+  }
+  .phase-tracker-current strong { color: var(--phase-sweet); font-weight: 500; }
+  .phase-track {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    position: relative;
+  }
+  .phase-step {
+    padding: 12px 14px;
+    background: var(--bg-elev);
+    border-radius: 4px;
+    border-bottom: 2px solid var(--phase-late);
+    position: relative;
+    transition: all 0.15s;
+  }
+  .phase-step.passed { border-bottom-color: var(--phase-late); opacity: 0.5; }
+  .phase-step.passed .phase-step-status::after { content: " · vorbei"; }
+  .phase-step.current {
+    background: var(--bg-card-hover);
+    border-bottom-color: var(--phase-sweet);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  }
+  .phase-step.future { border-bottom-color: var(--border); }
+  .phase-step-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    color: var(--text-faded);
+    margin-bottom: 4px;
+  }
+  .phase-step.current .phase-step-num { color: var(--phase-sweet); }
+  .phase-step-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .phase-step-status {
+    font-size: 11px;
+    color: var(--text-faded);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+  }
+  .phase-step.current .phase-step-status::after { content: " · läuft jetzt"; color: var(--phase-sweet); }
+
+  /* Mein Status Box */
+  .mein-status {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .mein-status-text {
+    flex: 1;
+    min-width: 240px;
+  }
+  .mein-status-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+    margin-bottom: 6px;
+  }
+  .mein-status-value {
+    font-size: 16px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .mein-status-value em { font-family: "Newsreader", serif; font-style: italic; color: var(--text-dim); font-weight: 400; }
+  .mein-status-actions { display: flex; gap: 8px; }
+  .status-btn {
+    padding: 9px 16px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .status-btn:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+  .status-btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .status-btn.primary:hover { background: var(--accent-strong); }
+
+  /* Deal Radar Map */
+  .deal-radar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+  .deal-radar-head {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .deal-radar-head h3 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .deal-radar-meta {
+    font-size: 11px;
+    color: var(--text-faded);
+    font-family: "JetBrains Mono", monospace;
+  }
+  .deal-radar-map {
+    height: 360px;
+    background: radial-gradient(ellipse at 45% 60%, #1a2331 0%, #0a0e16 70%);
+    position: relative;
+    overflow: hidden;
+  }
+  /* Pseudo geographic features */
+  .map-feature {
+    position: absolute;
+    border: 1px dashed rgba(216, 200, 154, 0.12);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .map-feature.ring-2h {
+    width: 280px;
+    height: 280px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .map-feature.ring-4h {
+    width: 520px;
+    height: 520px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .map-feature.ring-6h {
+    width: 780px;
+    height: 780px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .map-ring-label {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    color: rgba(216, 200, 154, 0.4);
+    background: var(--bg-card);
+    padding: 2px 6px;
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  .map-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px;
+    height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(216, 200, 154, 0.2);
+    z-index: 5;
+  }
+  .map-center-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, 16px);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    z-index: 5;
+  }
+  .map-point {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 3;
+    transition: transform 0.15s;
+  }
+  .map-point:hover { transform: scale(1.4); z-index: 4; }
+  .map-point::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: inherit;
+    opacity: 0.25;
+  }
+  .map-point.wellness { background: var(--phase-sweet); }
+  .map-point.stadt { background: var(--phase-now); }
+  .map-point.ski { background: var(--phase-decide); }
+  .map-point.aktiv { background: var(--accent); }
+  .map-point.flug { background: #c595d4; }
+  .map-point-label {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-family: "Inter", sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-dim);
+    background: rgba(20, 20, 26, 0.9);
+    padding: 2px 6px;
+    border-radius: 3px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: none;
+  }
+  .map-point:hover .map-point-label { opacity: 1; }
+
+  .map-legend {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    background: rgba(20, 20, 26, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    backdrop-filter: blur(8px);
+    z-index: 6;
+  }
+  .map-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .map-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* Category Filter */
+  .category-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 28px 0 18px;
+    align-items: center;
+  }
+  .category-pill {
+    padding: 7px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.12s;
+    user-select: none;
+  }
+  .category-pill:hover { background: var(--bg-card-hover); color: var(--text); border-color: var(--border-strong); }
+  .category-pill.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .category-count {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-faded);
+    font-family: "JetBrains Mono", monospace;
+  }
+
+  /* Trip Vorschlag Detail Cards */
+  .vorschlag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 1080px) { .vorschlag-grid { grid-template-columns: 1fr; } }
+
+  .vorschlag {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    transition: border-color 0.15s, transform 0.2s ease;
+    cursor: pointer;
+  }
+  .vorschlag:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .vorschlag-img {
+    background-size: cover;
+    background-position: center;
+    position: relative;
+  }
+  .vorschlag-img::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 70%, rgba(20, 20, 26, 0.5) 100%);
+  }
+  .vorschlag-body { padding: 18px 22px 20px; display: flex; flex-direction: column; }
+  .vorschlag-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .vorschlag-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+  .vorschlag-title em { font-family: "Newsreader", serif; font-style: italic; color: var(--accent); font-weight: 400; }
+  .vorschlag-sub {
+    font-size: 12.5px;
+    color: var(--text-faded);
+    margin-bottom: 12px;
+  }
+  .vorschlag-meta {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    gap: 12px;
+  }
+  .vorschlag-price {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .vorschlag-price .sub {
+    font-size: 10px;
+    color: var(--text-faded);
+    font-weight: 400;
+  }
+  @media (max-width: 540px) {
+    .vorschlag { grid-template-columns: 1fr; }
+    .vorschlag-img { aspect-ratio: 16/9; }
+  }
+
+  /* Cluster Anchor */
+  .anchor-box {
+    background: linear-gradient(135deg, rgba(216, 200, 154, 0.05) 0%, rgba(216, 200, 154, 0.02) 100%);
+    border: 1px solid rgba(216, 200, 154, 0.25);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 32px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: center;
+  }
+  .anchor-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .anchor-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+    letter-spacing: -0.015em;
+  }
+  .anchor-title em { font-family: "Newsreader", serif; font-style: italic; color: var(--accent); font-weight: 400; }
+  .anchor-sub { font-size: 13px; color: var(--text-dim); }
+  .anchor-cta {
+    padding: 11px 22px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .anchor-cta:hover { background: var(--accent-strong); }
+  @media (max-width: 720px) { .anchor-box { grid-template-columns: 1fr; gap: 16px; } }
+
+  /* Mobile Sidebar Hide */
+  @media (max-width: 980px) {
+    .screen-app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body data-screen="login">
+
+<!-- ════════════════════════════════════════════════════════════
+     LOGIN SCREEN
+     ════════════════════════════════════════════════════════════ -->
+<div class="screen screen-login">
+  <div class="entry-wrap">
+    <div class="entry-bg-glow"></div>
+
+    <!-- Header mit subtilem Login -->
+    <header class="entry-header">
+      <div class="entry-logo">bridgedays<span class="dot">.</span></div>
+      <div class="entry-header-right">
+        <a class="entry-nav-link">Wie es funktioniert</a>
+        <a class="entry-nav-link">Preise</a>
+        <button class="entry-login-btn" onclick="openLoginModal()">
+          Anmelden
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hauptbereich: Editorial-Hero + Dashboard-Preview -->
+    <main class="entry-main">
+      <div class="entry-hero">
+        <div class="entry-eyebrow">Dein Cockpit für Brückentage</div>
+        <h1>Wo du gerade <em>stehst.</em></h1>
+        <p class="lead">Drei kuratierte Vorschläge pro Brückentag. Live-Phasen-Status. Klare Buchungsprio. Alles auf einer Seite — damit du diesmal die schönen Hotels bekommst.</p>
+
+        <form class="entry-cta" onsubmit="event.preventDefault(); window.location.href='/onboarding-mock.html';">
+          <input type="email" placeholder="deine@email.de" required />
+          <button type="submit">Jetzt starten</button>
+        </form>
+        <div class="entry-cta-meta">Kein Spam. Abmeldung in einer Sekunde. <a onclick="openLoginModal()">Schon Account?</a></div>
+      </div>
+
+      <!-- Floating Dashboard Preview -->
+      <div class="entry-preview" aria-label="Dashboard-Vorschau">
+        <!-- Card 1: Live Status Allerheiligen -->
+        <div class="preview-card preview-card-1">
+          <div class="preview-card-eyebrow">Brückentag · Sweet Spot</div>
+          <div class="preview-card-row">
+            <div class="preview-card-title">Allerheiligen</div>
+            <div class="preview-card-meta">in 156 Tagen</div>
+          </div>
+          <div class="preview-card-foot">
+            <span>4 → <strong style="color: var(--accent);">9</strong> freie Tage</span>
+            <span class="phase phase-sweet"><span class="phase-dot"></span>Sweet Spot</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Hebel Stat -->
+        <div class="preview-card preview-card-2">
+          <div class="preview-card-eyebrow">Dein Stand · 2026</div>
+          <div class="preview-hebel-row">
+            <div class="preview-hebel-item">
+              <div class="preview-hebel-num">29</div>
+              <div class="preview-hebel-lbl">Freie Tage</div>
+            </div>
+            <div class="preview-hebel-item">
+              <div class="preview-hebel-num">10</div>
+              <div class="preview-hebel-lbl">Urlaubstage</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Phase Tracker (Fronleichnam) -->
+        <div class="preview-card preview-card-3">
+          <div class="preview-card-eyebrow">Fronleichnam · Phase</div>
+          <div class="preview-card-row">
+            <div class="preview-card-title">Letzte <em>Chance</em></div>
+            <div class="preview-card-meta">in 7 Tagen</div>
+          </div>
+          <div class="preview-phase-track">
+            <div class="preview-phase-step done"></div>
+            <div class="preview-phase-step done"></div>
+            <div class="preview-phase-step done"></div>
+            <div class="preview-phase-step now" style="background: var(--phase-last);"></div>
+            <div class="preview-phase-step"></div>
+          </div>
+        </div>
+
+        <!-- Card 4: Mini Deal-Radar -->
+        <div class="preview-card preview-card-4">
+          <div class="preview-card-eyebrow">Deal Radar</div>
+          <div class="preview-card-meta" style="color: var(--text-dim); font-size: 11px;">12 Ziele · 5 Cluster</div>
+          <div class="preview-map">
+            <div class="preview-map-dot center"></div>
+            <div class="preview-map-dot" style="background: var(--phase-sweet); top: 30%; left: 35%;"></div>
+            <div class="preview-map-dot" style="background: var(--phase-sweet); top: 60%; left: 30%;"></div>
+            <div class="preview-map-dot" style="background: var(--phase-now); top: 35%; left: 65%;"></div>
+            <div class="preview-map-dot" style="background: var(--accent); top: 70%; left: 60%;"></div>
+            <div class="preview-map-dot" style="background: #c595d4; top: 25%; left: 75%;"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3 Pillars -->
+    <section class="entry-pillars">
+      <div class="entry-pillar">
+        <span class="entry-pillar-num">№ 01</span>
+        <span class="entry-pillar-title">Live-Phasen pro Brückentag</span>
+        <span class="entry-pillar-sub">Wir sagen dir, ob ein Fenster im Sweet Spot, in Letzte Chance oder schon zu spät ist. Kalendarisch belegt.</span>
+      </div>
+      <div class="entry-pillar">
+        <span class="entry-pillar-num">№ 02</span>
+        <span class="entry-pillar-title">Brückentage für Bayern</span>
+        <span class="entry-pillar-sub">Fronleichnam, Allerheiligen, Mariä Himmelfahrt — kennen wir. München-Cluster zuerst, andere Regionen folgen.</span>
+      </div>
+      <div class="entry-pillar">
+        <span class="entry-pillar-num">№ 03</span>
+        <span class="entry-pillar-title">Keine erfundene Knappheit</span>
+        <span class="entry-pillar-sub">Wir schreiben nicht „Nur noch 2 Zimmer!", wenn es nicht stimmt. Affiliate-Links sind immer offen markiert.</span>
+      </div>
+    </section>
+
+    <footer class="entry-footer">
+      <div class="entry-footer-meta">Bridgedays · München · 2026</div>
+      <div class="entry-footer-links">
+        <a>So verdienen wir Geld</a>
+        <a>Impressum</a>
+        <a>Datenschutz</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ────────── LOGIN MODAL ────────── -->
+  <div class="login-modal" id="loginModal">
+    <div class="login-modal-backdrop" onclick="closeLoginModal()"></div>
+    <div class="login-modal-card">
+      <button class="login-modal-close" onclick="closeLoginModal()" aria-label="Schließen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="eyebrow">Anmelden</div>
+      <h2>Willkommen <em>zurück.</em></h2>
+      <p class="login-modal-sub">Mit deinem Bridgedays-Konto anmelden. Wenn du noch keines hast, legen wir es beim ersten Login an.</p>
+
+      <button class="sso-btn" onclick="switchScreen('home')">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" opacity="0.85"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" opacity="0.7"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" opacity="0.85"/>
+        </svg>
+        Mit Google fortfahren
+      </button>
+
+      <button class="sso-btn" onclick="switchScreen('home')">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+          <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+        </svg>
+        Mit Apple fortfahren
+      </button>
+
+      <div class="sso-divider">oder Magic Link</div>
+
+      <input type="email" class="magic-input" placeholder="deine@email.de" />
+      <button class="magic-btn" onclick="switchScreen('home')">Link senden</button>
+
+      <div class="login-modal-trust">
+        Anmelde-Daten bleiben bei uns. Keine Weitergabe an Werbenetzwerke. Affiliate-Links im Dashboard sind immer offen markiert.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     APP SHELL (Home + Detail)
+     ════════════════════════════════════════════════════════════ -->
+<div class="screen screen-app">
+
+  <!-- ────────── SIDEBAR ────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">bridgedays<span class="dot">.</span></div>
+
+    <div class="sidebar-section">Cockpit</div>
+    <a class="sidebar-item" onclick="switchScreen('home')" id="nav-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+      Übersicht
+    </a>
+    <a class="sidebar-item" onclick="switchScreen('detail')" id="nav-detail">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Brückentage
+      <span class="badge">3</span>
+    </a>
+    <a class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Deal Radar
+    </a>
+    <a class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18M9 21V9"/></svg>
+      Mein Jahr
+    </a>
+
+    <div class="sidebar-section">Persönlich</div>
+    <a class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16l7-3 7 3z"/></svg>
+      Gemerkt
+    </a>
+    <a class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7L12 3 4 7v10l8 4 8-4V7z"/><path d="M12 11v10M4 7l8 4 8-4"/></svg>
+      Reise-Journal
+    </a>
+    <a class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      Newsletter-Archiv
+    </a>
+
+    <div class="sidebar-section">Konto</div>
+    <a class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Einstellungen
+    </a>
+    <a class="sidebar-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 3-3 3M12 17h.01"/></svg>
+      Hilfe
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-avatar">DM</div>
+      <div class="sidebar-avatar-meta">
+        <div class="sidebar-avatar-name">Daniel M.</div>
+        <div class="sidebar-avatar-mail">daniel@bridgedays.de</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ────────── MAIN ────────── -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" placeholder="Brückentag, Hotel, Ziel suchen…" />
+      </div>
+      <span class="topbar-kbd">⌘ K</span>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-actions">
+        <div class="topbar-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <div class="topbar-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         HOME CONTENT
+         ════════════════════════════════════════════════════════ -->
+    <div class="main-content home-content">
+      <div class="today-header">
+        <div class="today-greeting">
+          <div class="eyebrow">Heute · Donnerstag</div>
+          <h1>Guten Morgen, <em>Daniel.</em></h1>
+        </div>
+        <div class="today-kw">28.05.2026 · KW 22</div>
+      </div>
+
+      <!-- Booking Prio -->
+      <div class="prio-box">
+        <div class="prio-head">
+          <div class="prio-head-left">
+            <div class="prio-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <div>
+              <div class="prio-title">Was diese Woche <em>zu tun ist</em></div>
+            </div>
+          </div>
+          <div class="prio-count">3 Aktionen</div>
+        </div>
+        <div class="prio-list">
+          <div class="prio-item" onclick="switchScreen('detail')">
+            <span class="prio-urgency urgency-now">JETZT</span>
+            <div class="prio-action">Fronleichnam-Wellness entscheiden — <em>Premium-Hotels schließen Sonntag</em></div>
+            <div class="prio-when">in 7 Tagen</div>
+            <svg class="prio-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </div>
+          <div class="prio-item" onclick="switchScreen('detail')">
+            <span class="prio-urgency urgency-week">DIESE WOCHE</span>
+            <div class="prio-action">Allerheiligen-Cluster bestätigen — <em>Sweet Spot endet Mitte Juni</em></div>
+            <div class="prio-when">in 156 Tagen</div>
+            <svg class="prio-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </div>
+          <div class="prio-item">
+            <span class="prio-urgency urgency-month">DIESEN MONAT</span>
+            <div class="prio-action">Weihnachten-Ski-Premium prüfen — <em>Lech, Kitzbühel: Restplätze</em></div>
+            <div class="prio-when">in 205 Tagen</div>
+            <svg class="prio-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Cards -->
+      <div class="section-title">
+        <h2>Nächste Brückentage</h2>
+        <span class="meta">Phasen aktualisieren wöchentlich</span>
+      </div>
+      <div class="status-grid">
+        <div class="status-card">
+          <div class="status-card-head">
+            <div>
+              <div class="status-card-name">Pfingsten</div>
+              <div class="status-card-date">23.05. – 31.05.2026</div>
+            </div>
+            <div class="status-card-countdown">Tag 6 / 9</div>
+          </div>
+          <div class="status-card-foot">
+            <span class="status-card-hebel">4 → <strong>9</strong> freie Tage</span>
+            <span class="phase phase-now"><span class="phase-dot"></span>Läuft jetzt</span>
+          </div>
+        </div>
+
+        <div class="status-card" onclick="switchScreen('detail')">
+          <div class="status-card-head">
+            <div>
+              <div class="status-card-name">Fronleichnam</div>
+              <div class="status-card-date">04.06. – 07.06.2026</div>
+            </div>
+            <div class="status-card-countdown">in 7 Tagen</div>
+          </div>
+          <div class="status-card-foot">
+            <span class="status-card-hebel">1 → <strong>4</strong> freie Tage</span>
+            <span class="phase phase-last"><span class="phase-dot"></span>Letzte Chance</span>
+          </div>
+        </div>
+
+        <div class="status-card" onclick="switchScreen('detail')">
+          <div class="status-card-head">
+            <div>
+              <div class="status-card-name">Allerheiligen</div>
+              <div class="status-card-date">31.10. – 08.11.2026</div>
+            </div>
+            <div class="status-card-countdown">in 156 Tagen</div>
+          </div>
+          <div class="status-card-foot">
+            <span class="status-card-hebel">4 → <strong>9</strong> freie Tage</span>
+            <span class="phase phase-sweet"><span class="phase-dot"></span>Sweet Spot</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="section-title">
+        <h2>Dein Stand</h2>
+        <span class="meta">Stand KW 22</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Urlaubstage-Bank</div>
+          <div class="stat-value">23 <span class="sub">/ 30</span></div>
+          <div class="stat-trend">7 verbraucht · <strong>23 frei</strong></div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width: 23%;"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Reise-Budget 2026</div>
+          <div class="stat-value">2.820 <span class="sub">€ / 5.000 €</span></div>
+          <div class="stat-trend">2.180 € verbraucht · <strong>56% Reserve</strong></div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width: 44%; background: var(--phase-decide);"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Trips gebucht</div>
+          <div class="stat-value">2 <span class="sub">/ 4 geplant</span></div>
+          <div class="stat-trend">Pfingsten, Pfingsten · <strong>Fronleichnam offen</strong></div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width: 50%; background: var(--phase-sweet);"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Nächste Deadline</div>
+          <div class="stat-value">7 <span class="sub">Tage</span></div>
+          <div class="stat-trend">Fronleichnam · <strong>Letzte Chance</strong></div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width: 78%; background: var(--phase-last);"></div></div>
+        </div>
+      </div>
+
+      <!-- Year Timeline -->
+      <div class="timeline-card">
+        <div class="timeline-head">
+          <h3>Dein Jahr 2026</h3>
+          <span class="meta">6 Brückentage · 4 Cluster aktiv</span>
+        </div>
+        <div class="timeline-track">
+          <div class="timeline-line"></div>
+          <!-- Today marker at ~40% (28. Mai of 365 = ~40%) -->
+          <div class="timeline-today" style="left: 40.5%;"></div>
+          <!-- Brückentag markers -->
+          <div class="timeline-marker" style="left: 1%; background: var(--phase-late);">
+            <div class="timeline-marker-label">Hl. 3 Könige</div>
+          </div>
+          <div class="timeline-marker" style="left: 23%; background: var(--phase-late);">
+            <div class="timeline-marker-label">Ostern</div>
+          </div>
+          <div class="timeline-marker" style="left: 39%; background: var(--phase-now); box-shadow: 0 0 0 4px rgba(122, 174, 204, 0.2);">
+            <div class="timeline-marker-label">Pfingsten</div>
+          </div>
+          <div class="timeline-marker" style="left: 42%; background: var(--phase-last); box-shadow: 0 0 0 4px rgba(214, 118, 74, 0.2);">
+            <div class="timeline-marker-label">Fronleichnam</div>
+          </div>
+          <div class="timeline-marker" style="left: 83%; background: var(--phase-sweet); box-shadow: 0 0 0 4px rgba(122, 171, 99, 0.2);">
+            <div class="timeline-marker-label">Allerheiligen</div>
+          </div>
+          <div class="timeline-marker" style="left: 97%; background: var(--phase-decide); box-shadow: 0 0 0 4px rgba(216, 148, 86, 0.2);">
+            <div class="timeline-marker-label">Weihnachten</div>
+          </div>
+          <div class="timeline-months">
+            <span>JAN</span><span>FEB</span><span>MÄR</span><span>APR</span><span>MAI</span><span>JUN</span>
+            <span>JUL</span><span>AUG</span><span>SEP</span><span>OKT</span><span>NOV</span><span>DEZ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Letzte Vorschläge -->
+      <div class="section-title">
+        <h2>Aus deinem Newsletter dieser Woche</h2>
+        <span class="meta">Donnerstag, 28.05.2026</span>
+      </div>
+      <div class="vorschlag-mini-grid">
+        <div class="vorschlag-mini">
+          <div class="vorschlag-mini-img" style="background-image: url('https://images.unsplash.com/photo-1610530460358-dc7a7c8ad0f1?auto=format&fit=crop&w=900&q=80');"></div>
+          <div class="vorschlag-mini-body">
+            <div class="vorschlag-mini-eyebrow">Wellness · Auto · 2h</div>
+            <div class="vorschlag-mini-title">Allgäu Sonne · Oberstaufen</div>
+            <div class="vorschlag-mini-sub">Fronleichnam · 4.–7. Juni · DZ Berg-Seite</div>
+            <div class="vorschlag-mini-foot">
+              <span class="phase phase-last"><span class="phase-dot"></span>Letzte Chance</span>
+              <span class="vorschlag-mini-price">2.040 €</span>
+            </div>
+          </div>
+        </div>
+        <div class="vorschlag-mini">
+          <div class="vorschlag-mini-img" style="background-image: url('https://images.unsplash.com/photo-1585208798174-6cedd86e019a?auto=format&fit=crop&w=900&q=80');"></div>
+          <div class="vorschlag-mini-body">
+            <div class="vorschlag-mini-eyebrow">Flug · MUC → LIS</div>
+            <div class="vorschlag-mini-title">Lissabon · Memmo Alfama</div>
+            <div class="vorschlag-mini-sub">Fronleichnam · 3 Nächte · Boutique</div>
+            <div class="vorschlag-mini-foot">
+              <span class="phase phase-last"><span class="phase-dot"></span>Letzte Chance</span>
+              <span class="vorschlag-mini-price">1.890 €</span>
+            </div>
+          </div>
+        </div>
+        <div class="vorschlag-mini">
+          <div class="vorschlag-mini-img" style="background-image: url('https://images.unsplash.com/photo-1583306442147-cf6df5ae0ccb?auto=format&fit=crop&w=900&q=80');"></div>
+          <div class="vorschlag-mini-body">
+            <div class="vorschlag-mini-eyebrow">Auto · Süd · 3h</div>
+            <div class="vorschlag-mini-title">Hotel Castel · Dorf Tirol</div>
+            <div class="vorschlag-mini-sub">Fronleichnam · Wein &amp; Spa · Südtirol</div>
+            <div class="vorschlag-mini-foot">
+              <span class="phase phase-last"><span class="phase-dot"></span>Letzte Chance</span>
+              <span class="vorschlag-mini-price">1.620 €</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════
+         DETAIL CONTENT — ALLERHEILIGEN
+         ════════════════════════════════════════════════════════ -->
+    <div class="main-content detail-content">
+      <div class="breadcrumb">
+        <a onclick="switchScreen('home')">Übersicht</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        <a>Brückentage 2026</a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        <span class="current">Allerheiligen</span>
+      </div>
+
+      <div class="detail-hero">
+        <div class="detail-hero-top">
+          <div>
+            <h1><em>Allerheiligen</em> 2026</h1>
+            <div class="detail-hero-sub">Das längste Herbst-Fenster des Jahres. Wellness-Therme-Cluster ist im Sweet Spot, Süd-Auto und Stadt-Mittel-Ost ebenfalls. Sechs kuratierte Vorschläge unten.</div>
+          </div>
+          <div class="detail-hero-meta">
+            <div class="detail-hero-stat">
+              <span class="detail-hero-stat-value">9</span>
+              <span class="detail-hero-stat-label">Freie Tage</span>
+            </div>
+            <div class="detail-hero-stat">
+              <span class="detail-hero-stat-value">4</span>
+              <span class="detail-hero-stat-label">Urlaubstage</span>
+            </div>
+            <div class="detail-hero-stat">
+              <span class="detail-hero-stat-value">156</span>
+              <span class="detail-hero-stat-label">Tage Vorlauf</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase Tracker -->
+      <div class="phase-tracker">
+        <div class="phase-tracker-head">
+          <h3>Phase</h3>
+          <div class="phase-tracker-current">Du bist in <strong>Sweet Spot</strong> · 156 Tage vor Brückentag</div>
+        </div>
+        <div class="phase-track">
+          <div class="phase-step passed">
+            <div class="phase-step-num">01</div>
+            <div class="phase-step-name">Träumen</div>
+            <div class="phase-step-status">26+ Wochen</div>
+          </div>
+          <div class="phase-step current">
+            <div class="phase-step-num">02</div>
+            <div class="phase-step-name">Sweet Spot</div>
+            <div class="phase-step-status">12–26 Wo</div>
+          </div>
+          <div class="phase-step future">
+            <div class="phase-step-num">03</div>
+            <div class="phase-step-name">Entscheiden</div>
+            <div class="phase-step-status">6–12 Wo</div>
+          </div>
+          <div class="phase-step future">
+            <div class="phase-step-num">04</div>
+            <div class="phase-step-name">Letzte Chance</div>
+            <div class="phase-step-status">2–6 Wo</div>
+          </div>
+          <div class="phase-step future">
+            <div class="phase-step-num">05</div>
+            <div class="phase-step-name">Zu spät</div>
+            <div class="phase-step-status">&lt; 2 Wo</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mein Status -->
+      <div class="mein-status">
+        <div class="mein-status-text">
+          <div class="mein-status-label">Mein Status</div>
+          <div class="mein-status-value">Noch nicht entschieden — <em>Premium-Wellness-Hotels in der Steiermark werden in ca. 4 Wochen knapp.</em></div>
+        </div>
+        <div class="mein-status-actions">
+          <button class="status-btn">Merken</button>
+          <button class="status-btn primary">Vorschläge sehen</button>
+        </div>
+      </div>
+
+      <!-- Deal Radar -->
+      <div class="deal-radar">
+        <div class="deal-radar-head">
+          <h3>Deal Radar · Allerheiligen-Cluster</h3>
+          <div class="deal-radar-meta">12 Ziele · 5 Kategorien · 156 Tage Vorlauf</div>
+        </div>
+        <div class="deal-radar-map">
+          <div class="map-feature ring-2h"></div>
+          <div class="map-feature ring-4h"></div>
+          <div class="map-feature ring-6h"></div>
+          <span class="map-ring-label" style="left: calc(50% + 130px);">2h</span>
+          <span class="map-ring-label" style="left: calc(50% + 250px);">4h</span>
+          <span class="map-ring-label" style="left: calc(50% + 380px);">6h+</span>
+
+          <div class="map-center"></div>
+          <div class="map-center-label">MÜNCHEN</div>
+
+          <!-- Ring 1 (2h) — Bayern -->
+          <div class="map-point wellness" style="top: 40%; left: 42%;"><span class="map-point-label">Tegernsee · Bachmair</span></div>
+          <div class="map-point wellness" style="top: 55%; left: 38%;"><span class="map-point-label">Bad Aibling</span></div>
+          <div class="map-point aktiv" style="top: 48%; left: 58%;"><span class="map-point-label">Bayerischer Wald</span></div>
+          <div class="map-point wellness" style="top: 60%; left: 56%;"><span class="map-point-label">Berchtesgaden</span></div>
+
+          <!-- Ring 2 (4h) -->
+          <div class="map-point wellness" style="top: 27%; left: 35%;"><span class="map-point-label">Allgäu Sonne</span></div>
+          <div class="map-point stadt" style="top: 38%; left: 67%;"><span class="map-point-label">Salzburg · Cocoon</span></div>
+          <div class="map-point wellness" style="top: 65%; left: 48%;"><span class="map-point-label">Achensee · Posthotel</span></div>
+          <div class="map-point wellness" style="top: 72%; left: 56%;"><span class="map-point-label">Bad Schörgau · Südtirol</span></div>
+
+          <!-- Ring 3 (6h+) -->
+          <div class="map-point wellness" style="top: 28%; left: 75%;"><span class="map-point-label">Loipersdorf · Therme</span></div>
+          <div class="map-point stadt" style="top: 23%; left: 70%;"><span class="map-point-label">Wien</span></div>
+          <div class="map-point aktiv" style="top: 80%; left: 50%;"><span class="map-point-label">Dolomiten</span></div>
+          <div class="map-point flug" style="top: 15%; left: 45%;"><span class="map-point-label">Lissabon (Flug)</span></div>
+
+          <div class="map-legend">
+            <div class="map-legend-item"><span class="map-legend-dot" style="background: var(--phase-sweet);"></span>Wellness</div>
+            <div class="map-legend-item"><span class="map-legend-dot" style="background: var(--phase-now);"></span>Stadt</div>
+            <div class="map-legend-item"><span class="map-legend-dot" style="background: var(--accent);"></span>Aktiv</div>
+            <div class="map-legend-item"><span class="map-legend-dot" style="background: #c595d4;"></span>Flug</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="category-bar">
+        <div class="category-pill active">Alle</div>
+        <div class="category-pill">Wellness</div>
+        <div class="category-pill">Stadt</div>
+        <div class="category-pill">Aktiv</div>
+        <div class="category-pill">Süd-Auto</div>
+        <div class="category-pill">Flug</div>
+        <span class="category-count">12 Ziele · 6 Vorschläge</span>
+      </div>
+
+      <!-- Vorschlags-Cards -->
+      <div class="vorschlag-grid">
+        <div class="vorschlag">
+          <div class="vorschlag-img" style="background-image: url('https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=600&q=80');"></div>
+          <div class="vorschlag-body">
+            <div class="vorschlag-eyebrow">Wellness · Therme · 4h Süd-Ost</div>
+            <div class="vorschlag-title">Loipersdorf · <em>Steiermark</em></div>
+            <div class="vorschlag-sub">5 Nächte · DZ Therme · 31.10.–05.11.2026 · 4★ Therme Loipersdorf</div>
+            <div class="vorschlag-meta">
+              <span class="phase phase-sweet"><span class="phase-dot"></span>Sweet Spot</span>
+              <span class="vorschlag-price">2.640 €<span class="sub"> / 2 Pers.</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vorschlag">
+          <div class="vorschlag-img" style="background-image: url('https://images.unsplash.com/photo-1610530460358-dc7a7c8ad0f1?auto=format&fit=crop&w=600&q=80');"></div>
+          <div class="vorschlag-body">
+            <div class="vorschlag-eyebrow">Wellness · Bayern · 2h Auto</div>
+            <div class="vorschlag-title">Allgäu Sonne · <em>Oberstaufen</em></div>
+            <div class="vorschlag-sub">4 Nächte · DZ Berg · 02.–06.11. · Lindner-Direkt-Affiliate</div>
+            <div class="vorschlag-meta">
+              <span class="phase phase-sweet"><span class="phase-dot"></span>Sweet Spot</span>
+              <span class="vorschlag-price">2.180 €<span class="sub"> / 2 Pers.</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vorschlag">
+          <div class="vorschlag-img" style="background-image: url('https://images.unsplash.com/photo-1583306442147-cf6df5ae0ccb?auto=format&fit=crop&w=600&q=80');"></div>
+          <div class="vorschlag-body">
+            <div class="vorschlag-eyebrow">Wellness · Südtirol · 4h Auto</div>
+            <div class="vorschlag-title">Bad Schörgau · <em>Sarntal</em></div>
+            <div class="vorschlag-sub">5 Nächte · Premium-Spa · 31.10.–05.11. · Wein-Region</div>
+            <div class="vorschlag-meta">
+              <span class="phase phase-sweet"><span class="phase-dot"></span>Sweet Spot</span>
+              <span class="vorschlag-price">2.940 €<span class="sub"> / 2 Pers.</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vorschlag">
+          <div class="vorschlag-img" style="background-image: url('https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=600&q=80');"></div>
+          <div class="vorschlag-body">
+            <div class="vorschlag-eyebrow">Stadt · 6h Auto / Bahn</div>
+            <div class="vorschlag-title">Wien · <em>Hotel Altstadt</em></div>
+            <div class="vorschlag-sub">5 Nächte · Boutique · 31.10.–05.11. · Spitzweg-Kunstweek</div>
+            <div class="vorschlag-meta">
+              <span class="phase phase-sweet"><span class="phase-dot"></span>Sweet Spot</span>
+              <span class="vorschlag-price">1.860 €<span class="sub"> / 2 Pers.</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vorschlag">
+          <div class="vorschlag-img" style="background-image: url('https://images.unsplash.com/photo-1465778893808-9b3d1b443be4?auto=format&fit=crop&w=600&q=80');"></div>
+          <div class="vorschlag-body">
+            <div class="vorschlag-eyebrow">Wellness · Tirol · 2h Auto</div>
+            <div class="vorschlag-title">Posthotel · <em>Achenkirch</em></div>
+            <div class="vorschlag-sub">5 Nächte · Spa-Resort · 02.–07.11. · Familienbetrieb</div>
+            <div class="vorschlag-meta">
+              <span class="phase phase-sweet"><span class="phase-dot"></span>Sweet Spot</span>
+              <span class="vorschlag-price">2.520 €<span class="sub"> / 2 Pers.</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vorschlag">
+          <div class="vorschlag-img" style="background-image: url('https://images.unsplash.com/photo-1485808191679-5f86510681a2?auto=format&fit=crop&w=600&q=80');"></div>
+          <div class="vorschlag-body">
+            <div class="vorschlag-eyebrow">Flug · MUC → LIS · 9 Nächte</div>
+            <div class="vorschlag-title">Lissabon &amp; Sintra</div>
+            <div class="vorschlag-sub">8 Nächte · Boutique + Roadtrip · 31.10.–08.11. · Sweet Spot 4–7 Wo</div>
+            <div class="vorschlag-meta">
+              <span class="phase phase-sweet"><span class="phase-dot"></span>Sweet Spot</span>
+              <span class="vorschlag-price">2.280 €<span class="sub"> / 2 Pers.</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cluster Anchor -->
+      <div class="anchor-box">
+        <div>
+          <div class="anchor-eyebrow">Direkt-Partner · Premium-Wellness Bayern</div>
+          <div class="anchor-title">Bachmair Weissach · <em>Tegernsee</em></div>
+          <div class="anchor-sub">Unser Cluster-Anker mit Direkt-Affiliate-Konditionen. 8–12 % statt Booking-4 %. Verfügbarkeit Allerheiligen-Wochenende geprüft am 26. Mai.</div>
+        </div>
+        <button class="anchor-cta">Direkt anfragen</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  function switchScreen(screen) {
+    document.body.setAttribute('data-screen', screen);
+    closeLoginModal();
+    // Sidebar active state
+    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+    if (screen === 'home') {
+      document.getElementById('nav-home')?.classList.add('active');
+    } else if (screen === 'detail') {
+      document.getElementById('nav-detail')?.classList.add('active');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openLoginModal() {
+    document.getElementById('loginModal')?.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLoginModal() {
+    document.getElementById('loginModal')?.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeLoginModal();
+  });
+</script>
+
+</body>
+</html>

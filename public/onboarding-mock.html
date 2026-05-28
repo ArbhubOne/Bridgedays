@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bridgedays · Dein Cockpit einrichten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,18..72,400;1,18..72,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0d;
+    --bg-card: #14141a;
+    --bg-card-hover: #1a1a22;
+    --bg-elev: #1e1e28;
+    --border: #25252f;
+    --border-strong: #33333d;
+    --text: #f5f5f7;
+    --text-dim: #a8a8b3;
+    --text-faded: #6a6a76;
+    --accent: #d8c89a;
+    --accent-strong: #e8d8b0;
+    --accent-soft: rgba(216, 200, 154, 0.12);
+    --phase-sweet: #7aab63;
+    --phase-now: #7aaecc;
+    --cat-wellness: #7aab63;
+    --cat-natur: #5a9e9a;
+    --cat-stadt: #7a8cb0;
+    --cat-sport: #b88560;
+    --cat-kulinarik: #b06070;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  em.italic { font-family: "Newsreader", serif; font-style: italic; font-weight: 400; color: var(--accent); }
+
+  /* ────────── LAYOUT ────────── */
+  .onboarding {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  /* Header mit Logo + Progress */
+  .ob-header {
+    padding: 24px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .ob-logo {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .ob-logo .dot { color: var(--accent); }
+
+  /* Progress */
+  .ob-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 520px;
+  }
+  .ob-progress-bar {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ob-progress-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+  .ob-progress-text {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--text-faded);
+    white-space: nowrap;
+  }
+  .ob-progress-text .num { color: var(--accent); font-weight: 600; }
+
+  .ob-skip {
+    font-size: 12px;
+    color: var(--text-faded);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color 0.15s;
+  }
+  .ob-skip:hover { color: var(--text-dim); }
+
+  /* Main */
+  .ob-main {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 56px 40px 32px;
+  }
+  .ob-card {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  /* Step Display */
+  .ob-step { display: none; }
+  body[data-step="1"] .ob-step-1,
+  body[data-step="2"] .ob-step-2,
+  body[data-step="3"] .ob-step-3,
+  body[data-step="4"] .ob-step-4,
+  body[data-step="5"] .ob-step-5 { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Step Content */
+  .ob-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .ob-eyebrow::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+  .ob-step h1 {
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .ob-step h1 em {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .ob-step .sub {
+    font-size: 16px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 40px;
+    max-width: 520px;
+  }
+
+  /* PLZ-Input (Schritt 1) */
+  .ob-plz {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 20px;
+    align-items: center;
+    max-width: 540px;
+    margin-bottom: 24px;
+  }
+  .ob-plz input {
+    width: 100%;
+    padding: 18px 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 24px;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+    text-align: center;
+  }
+  .ob-plz input:focus { border-color: var(--accent); background: var(--bg-card-hover); }
+  .ob-plz input::placeholder { color: var(--text-faded); letter-spacing: 0.04em; }
+  .ob-plz-result {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--text-dim);
+  }
+  .ob-plz-result strong { color: var(--text); font-weight: 500; }
+  .ob-plz-hint {
+    margin-top: 24px;
+    padding: 16px 20px;
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .ob-plz-hint strong { color: var(--text); font-weight: 500; }
+
+  /* Option Cards (Schritt 2) */
+  .ob-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .ob-option {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ob-option:hover { background: var(--bg-card-hover); border-color: var(--border-strong); transform: translateY(-2px); }
+  .ob-option.selected {
+    background: var(--bg-card-hover);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .ob-option-icon {
+    width: 36px;
+    height: 36px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .ob-option-icon svg { width: 100%; height: 100%; }
+  .ob-option-title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .ob-option-title em { font-family: "Newsreader", serif; font-style: italic; color: var(--accent); font-weight: 400; }
+  .ob-option-sub {
+    font-size: 13px;
+    color: var(--text-faded);
+    line-height: 1.5;
+  }
+  @media (max-width: 640px) {
+    .ob-options { grid-template-columns: 1fr; }
+  }
+
+  /* Kategorien (Schritt 3) */
+  .ob-cats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .ob-cat {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 22px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+  }
+  .ob-cat:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+  .ob-cat.selected {
+    background: var(--bg-card-hover);
+    border-color: var(--cat-color, var(--accent));
+  }
+  .ob-cat.selected::after {
+    content: "✓";
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--cat-color, var(--accent));
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ob-cat-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cat-color, var(--accent));
+    margin-bottom: 2px;
+  }
+  .ob-cat-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .ob-cat-sub {
+    font-size: 12.5px;
+    color: var(--text-faded);
+    line-height: 1.45;
+  }
+  .ob-cat[data-cat="wellness"]   { --cat-color: var(--cat-wellness); }
+  .ob-cat[data-cat="natur"]      { --cat-color: var(--cat-natur); }
+  .ob-cat[data-cat="stadt"]      { --cat-color: var(--cat-stadt); }
+  .ob-cat[data-cat="sport"]      { --cat-color: var(--cat-sport); }
+  .ob-cat[data-cat="kulinarik"]  { --cat-color: var(--cat-kulinarik); }
+  @media (max-width: 640px) {
+    .ob-cats { grid-template-columns: 1fr; }
+  }
+  .ob-cat-meta {
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--text-faded);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+  }
+  .ob-cat-meta strong { color: var(--accent); font-weight: 500; font-style: normal; font-family: "JetBrains Mono", monospace; }
+
+  /* Slider (Schritt 4) */
+  .ob-slider-group { margin-bottom: 32px; }
+  .ob-slider-group:last-of-type { margin-bottom: 16px; }
+  .ob-slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 18px;
+  }
+  .ob-slider-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.005em;
+  }
+  .ob-slider-value {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--accent);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .ob-slider-value .unit { font-size: 13px; color: var(--text-dim); }
+  .ob-slider-input {
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    cursor: pointer;
+  }
+  .ob-slider-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 4px solid var(--bg);
+    box-shadow: 0 0 0 2px var(--accent), 0 4px 12px rgba(216, 200, 154, 0.3);
+    transition: transform 0.15s;
+  }
+  .ob-slider-input::-webkit-slider-thumb:hover { transform: scale(1.1); }
+  .ob-slider-input::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 4px solid var(--bg);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .ob-slider-marks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    color: var(--text-faded);
+    letter-spacing: 0.06em;
+  }
+  .ob-slider-hint {
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    line-height: 1.5;
+  }
+  .ob-slider-hint strong { color: var(--accent); font-weight: 500; font-style: normal; font-family: inherit; }
+
+  /* Step 5: Summary */
+  .ob-summary {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px 36px;
+    margin-bottom: 32px;
+  }
+  .ob-summary-head {
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .ob-summary-check {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--phase-sweet);
+    color: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ob-summary-check svg { width: 18px; height: 18px; }
+  .ob-summary-title { font-size: 18px; font-weight: 600; color: var(--text); }
+  .ob-summary-title em { font-family: "Newsreader", serif; font-style: italic; color: var(--accent); font-weight: 400; }
+  .ob-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 32px;
+  }
+  .ob-summary-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ob-summary-row .label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+  }
+  .ob-summary-row .value {
+    font-size: 15px;
+    color: var(--text);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+  .ob-summary-row .value em {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .ob-summary-cats {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .ob-summary-cat {
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    background: var(--cat-color, var(--accent-soft));
+    color: var(--bg);
+  }
+  .ob-summary-cat.wellness   { background: var(--cat-wellness); }
+  .ob-summary-cat.natur      { background: var(--cat-natur); }
+  .ob-summary-cat.stadt      { background: var(--cat-stadt); }
+  .ob-summary-cat.sport      { background: var(--cat-sport); }
+  .ob-summary-cat.kulinarik  { background: var(--cat-kulinarik); }
+
+  .ob-summary-promise {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 20px 24px;
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .ob-summary-promise strong { color: var(--accent); font-weight: 500; }
+  .ob-summary-promise em { font-family: "Newsreader", serif; font-style: italic; color: var(--accent); font-weight: 400; }
+
+  /* Footer mit Buttons */
+  .ob-footer {
+    padding: 20px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    background: var(--bg);
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+  }
+  .ob-btn {
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.005em;
+  }
+  .ob-btn svg { width: 12px; height: 12px; }
+  .ob-btn-back {
+    background: none;
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+  }
+  .ob-btn-back:hover { border-color: var(--text-dim); color: var(--text); }
+  .ob-btn-back:disabled { opacity: 0.3; cursor: not-allowed; }
+  .ob-btn-next {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+  }
+  .ob-btn-next:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+  .ob-btn-next:active { transform: translateY(1px); }
+  .ob-btn-finish {
+    padding: 14px 32px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 640px) {
+    .ob-header { padding: 18px 22px; }
+    .ob-main { padding: 36px 22px; }
+    .ob-footer { padding: 16px 22px; }
+    .ob-summary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body data-step="1">
+
+<div class="onboarding">
+
+  <!-- ────────── HEADER ────────── -->
+  <header class="ob-header">
+    <div class="ob-logo">bridgedays<span class="dot">.</span></div>
+    <div class="ob-progress">
+      <div class="ob-progress-text">Schritt <span class="num" id="stepNum">1</span> von 5</div>
+      <div class="ob-progress-bar">
+        <div class="ob-progress-fill" id="progressFill" style="width: 20%;"></div>
+      </div>
+    </div>
+    <button class="ob-skip">Später einrichten</button>
+  </header>
+
+  <!-- ────────── MAIN ────────── -->
+  <main class="ob-main">
+    <div class="ob-card">
+
+      <!-- ══════════════ SCHRITT 1: STANDORT ══════════════ -->
+      <div class="ob-step ob-step-1">
+        <div class="ob-eyebrow">Wo wohnst du</div>
+        <h1>Dein Standort entscheidet, <em>welche Brückentage</em> für dich zählen.</h1>
+        <p class="sub">Bridgedays kennt die Feiertage pro Bundesland — und welche Ziele in 1, 3 oder 5 Stunden Auto erreichbar sind. PLZ reicht.</p>
+
+        <div class="ob-plz">
+          <input type="text" placeholder="80331" maxlength="5" id="plzInput" value="80331" />
+          <div class="ob-plz-result">
+            <strong>München, Bayern</strong> · 14 Feiertage 2026
+          </div>
+        </div>
+
+        <div class="ob-plz-hint">
+          <strong>Aktuell:</strong> Wir starten mit dem München-Großraum (Bayern + Allgäu + Salzburg-Cluster). Stuttgart, Frankfurt und Hamburg folgen Q4 2026.
+        </div>
+      </div>
+
+      <!-- ══════════════ SCHRITT 2: REISE-KONSTELLATION ══════════════ -->
+      <div class="ob-step ob-step-2">
+        <div class="ob-eyebrow">Wie du reist</div>
+        <h1>Mit wem bist du <em>unterwegs?</em></h1>
+        <p class="sub">Wir kuratieren je nach Reise-Konstellation andere Hotels — Pärchen kriegen andere Vorschläge als Familien mit Kindern.</p>
+
+        <div class="ob-options">
+          <button class="ob-option" data-option="allein" onclick="selectOption(this)">
+            <div class="ob-option-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            </div>
+            <div class="ob-option-title">Allein</div>
+            <div class="ob-option-sub">Solo-Wochenenden, Wellness allein, Stadt-Trips</div>
+          </button>
+          <button class="ob-option selected" data-option="paerchen" onclick="selectOption(this)">
+            <div class="ob-option-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><circle cx="15" cy="8" r="4" opacity="0.6"/><path d="M2 22c0-3.5 3.1-6 7-6 1.5 0 2.9.4 4 1m9 5c0-3.5-3.1-6-7-6"/></svg>
+            </div>
+            <div class="ob-option-title">Mit <em>Partner</em></div>
+            <div class="ob-option-sub">Pärchen-Wochenenden, Wellness zu zweit — unser Kern-Profil</div>
+          </button>
+          <button class="ob-option" data-option="familie" onclick="selectOption(this)">
+            <div class="ob-option-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="3"/><circle cx="16" cy="6" r="3"/><circle cx="12" cy="15" r="2.5"/><path d="M3 14c0-2.5 2-4.5 5-4.5m13 4.5c0-2.5-2-4.5-5-4.5m-4 12c-2.5 0-4.5-1.5-4.5-3.5m9 3.5c2.5 0 4.5-1.5 4.5-3.5"/></svg>
+            </div>
+            <div class="ob-option-title">Mit <em>Familie</em></div>
+            <div class="ob-option-sub">Pärchen mit Kindern — Familien-Hotels, Schul-Ferien-Kalender</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ══════════════ SCHRITT 3: KATEGORIEN ══════════════ -->
+      <div class="ob-step ob-step-3">
+        <div class="ob-eyebrow">Was dich anzieht</div>
+        <h1>Welche Reise-Stile <em>passen zu dir?</em></h1>
+        <p class="sub">Mehrfachauswahl — wir kuratieren später Vorschläge aus diesen Stilen. Du kannst es im Cockpit jederzeit ändern.</p>
+
+        <div class="ob-cats">
+          <button class="ob-cat selected" data-cat="wellness" onclick="toggleCat(this)">
+            <div class="ob-cat-dot"></div>
+            <div class="ob-cat-title">Wellness</div>
+            <div class="ob-cat-sub">Spa, Therme, Ruhe-Hotels in Bayern/Alpen</div>
+          </button>
+          <button class="ob-cat" data-cat="natur" onclick="toggleCat(this)">
+            <div class="ob-cat-dot"></div>
+            <div class="ob-cat-title">Natur</div>
+            <div class="ob-cat-sub">Berge, Seen, Wandern, Bergpensionen</div>
+          </button>
+          <button class="ob-cat selected" data-cat="stadt" onclick="toggleCat(this)">
+            <div class="ob-cat-dot"></div>
+            <div class="ob-cat-title">Stadt</div>
+            <div class="ob-cat-sub">Salzburg, Wien, Prag, Boutique-Hotels</div>
+          </button>
+          <button class="ob-cat" data-cat="sport" onclick="toggleCat(this)">
+            <div class="ob-cat-dot"></div>
+            <div class="ob-cat-title">Sport</div>
+            <div class="ob-cat-sub">Ski, Klettern, Rad — aktiv unterwegs</div>
+          </button>
+          <button class="ob-cat selected" data-cat="kulinarik" onclick="toggleCat(this)">
+            <div class="ob-cat-dot"></div>
+            <div class="ob-cat-title">Kulinarik</div>
+            <div class="ob-cat-sub">Sterne-Hotels, Wein-Regionen, Genuss</div>
+          </button>
+        </div>
+
+        <div class="ob-cat-meta"><strong id="catCount">3</strong> von 5 Stilen aktiv · gibt dir Zugriff auf ca. <strong id="catTargets">38</strong> Pilot-Ziele</div>
+      </div>
+
+      <!-- ══════════════ SCHRITT 4: URLAUBSTAGE + BUDGET ══════════════ -->
+      <div class="ob-step ob-step-4">
+        <div class="ob-eyebrow">Dein Rahmen</div>
+        <h1>Wieviel Urlaub, wieviel <em>Budget?</em></h1>
+        <p class="sub">Wir nutzen das für deinen Jahresplan — Urlaubstage-Bank im Cockpit, Budget-Tracking, ehrliche Sortierung deiner Vorschläge.</p>
+
+        <div class="ob-slider-group">
+          <div class="ob-slider-head">
+            <span class="ob-slider-label">Urlaubstage pro Jahr</span>
+            <span class="ob-slider-value"><span id="urlaubValue">30</span> <span class="unit">Tage</span></span>
+          </div>
+          <input type="range" class="ob-slider-input" id="urlaubSlider" min="20" max="40" value="30" oninput="updateUrlaub(this.value)" />
+          <div class="ob-slider-marks"><span>20</span><span>25</span><span>30</span><span>35</span><span>40</span></div>
+        </div>
+
+        <div class="ob-slider-group">
+          <div class="ob-slider-head">
+            <span class="ob-slider-label">Budget pro Trip · pro Person</span>
+            <span class="ob-slider-value"><span id="budgetValue">500</span> <span class="unit">€</span></span>
+          </div>
+          <input type="range" class="ob-slider-input" id="budgetSlider" min="200" max="1500" step="50" value="500" oninput="updateBudget(this.value)" />
+          <div class="ob-slider-marks"><span>200€</span><span>500€</span><span>800€</span><span>1.200€</span><span>1.500€+</span></div>
+        </div>
+
+        <div class="ob-slider-hint">
+          Mit deinen Werten matchen <strong id="matchCount">42</strong> der 59 Pilot-Ziele. Du kannst diese Werte später im Cockpit jederzeit anpassen.
+        </div>
+      </div>
+
+      <!-- ══════════════ SCHRITT 5: ZUSAMMENFASSUNG ══════════════ -->
+      <div class="ob-step ob-step-5">
+        <div class="ob-eyebrow">Fertig</div>
+        <h1>Dein Cockpit ist <em>bereit.</em></h1>
+        <p class="sub">Wir haben deine Präferenzen gespeichert. Du kannst alles jederzeit in den Einstellungen ändern.</p>
+
+        <div class="ob-summary">
+          <div class="ob-summary-head">
+            <div class="ob-summary-check">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <div class="ob-summary-title">Daniel · <em>München</em></div>
+          </div>
+
+          <div class="ob-summary-grid">
+            <div class="ob-summary-row">
+              <span class="label">Standort</span>
+              <span class="value">80331 München, Bayern</span>
+            </div>
+            <div class="ob-summary-row">
+              <span class="label">Konstellation</span>
+              <span class="value">Mit <em>Partner</em> (Pärchen)</span>
+            </div>
+            <div class="ob-summary-row">
+              <span class="label">Urlaubstage pro Jahr</span>
+              <span class="value"><span id="sumUrlaub">30</span> Tage</span>
+            </div>
+            <div class="ob-summary-row">
+              <span class="label">Budget pro Trip</span>
+              <span class="value"><span id="sumBudget">500</span> € p. Person</span>
+            </div>
+            <div class="ob-summary-row" style="grid-column: 1 / -1;">
+              <span class="label">Reise-Kategorien</span>
+              <div class="ob-summary-cats" id="sumCats">
+                <span class="ob-summary-cat wellness">Wellness</span>
+                <span class="ob-summary-cat stadt">Stadt</span>
+                <span class="ob-summary-cat kulinarik">Kulinarik</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ob-summary-promise">
+          Im Cockpit warten <strong>4 Brückentag-Fenster 2026</strong> mit <strong id="finalMatch">42</strong> passenden Zielen. Das nächste: <em>Fronleichnam in 7 Tagen — Letzte Chance.</em>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ────────── FOOTER ────────── -->
+  <footer class="ob-footer">
+    <button class="ob-btn ob-btn-back" id="btnBack" onclick="changeStep(-1)" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Zurück
+    </button>
+    <button class="ob-btn ob-btn-next" id="btnNext" onclick="changeStep(1)">
+      Weiter
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </footer>
+
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 5;
+
+  function changeStep(delta) {
+    const newStep = currentStep + delta;
+    if (newStep < 1 || newStep > totalSteps) return;
+    currentStep = newStep;
+    document.body.setAttribute('data-step', currentStep);
+    document.getElementById('stepNum').textContent = currentStep;
+    document.getElementById('progressFill').style.width = (currentStep * 20) + '%';
+    document.getElementById('btnBack').disabled = currentStep === 1;
+
+    const nextBtn = document.getElementById('btnNext');
+    if (currentStep === totalSteps) {
+      nextBtn.innerHTML = 'Zum Dashboard <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+      nextBtn.classList.add('ob-btn-finish');
+      nextBtn.onclick = () => { window.location.href = '/dashboard-mock.html'; };
+    } else {
+      nextBtn.innerHTML = 'Weiter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+      nextBtn.classList.remove('ob-btn-finish');
+      nextBtn.onclick = () => changeStep(1);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function selectOption(el) {
+    el.parentElement.querySelectorAll('.ob-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function toggleCat(el) {
+    el.classList.toggle('selected');
+    const selected = document.querySelectorAll('.ob-cat.selected');
+    const count = selected.length;
+    document.getElementById('catCount').textContent = count;
+    document.getElementById('catTargets').textContent = Math.round(59 * count / 5);
+
+    // Update summary on step 5
+    const sumCats = document.getElementById('sumCats');
+    sumCats.innerHTML = '';
+    selected.forEach(c => {
+      const cat = c.getAttribute('data-cat');
+      const name = c.querySelector('.ob-cat-title').textContent;
+      const span = document.createElement('span');
+      span.className = 'ob-summary-cat ' + cat;
+      span.textContent = name;
+      sumCats.appendChild(span);
+    });
+  }
+
+  function updateUrlaub(val) {
+    document.getElementById('urlaubValue').textContent = val;
+    document.getElementById('sumUrlaub').textContent = val;
+    updateMatch();
+  }
+
+  function updateBudget(val) {
+    document.getElementById('budgetValue').textContent = val;
+    document.getElementById('sumBudget').textContent = val;
+    updateMatch();
+  }
+
+  function updateMatch() {
+    const urlaub = parseInt(document.getElementById('urlaubSlider').value);
+    const budget = parseInt(document.getElementById('budgetSlider').value);
+    // Mock-Formel: mehr Urlaub + mehr Budget = mehr passende Ziele
+    const match = Math.min(59, Math.round(15 + (urlaub - 20) * 1.2 + (budget - 200) / 50));
+    document.getElementById('matchCount').textContent = match;
+    document.getElementById('finalMatch').textContent = match;
+  }
+</script>
+
+</body>
+</html>

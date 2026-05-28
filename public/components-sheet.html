@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bridgedays · Framer Component Spec Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,18..72,400;1,18..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f4ee;
+    --bg-card: #ffffff;
+    --bg-soft: #ede7d9;
+    --bg-dark: #1a1612;
+    --text: #1a1612;
+    --text-dim: #5c554a;
+    --text-faded: #8a8275;
+    --border: #e8e2d6;
+    --border-strong: #d4cdb9;
+    --accent: #2d4a3a;
+    --accent-deep: #1a2e22;
+    --accent-light: #d8c89a;
+    --shadow-soft: 0 1px 3px rgba(26, 22, 18, 0.04), 0 1px 2px rgba(26, 22, 18, 0.03);
+    --shadow-hover: 0 12px 32px rgba(26, 22, 18, 0.10), 0 4px 12px rgba(26, 22, 18, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+
+  /* ───── HEADER ───── */
+  header {
+    padding: 48px 0 64px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  header h1 {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 44px;
+    letter-spacing: -0.025em;
+    margin-bottom: 12px;
+  }
+  header .meta {
+    font-size: 13px;
+    color: var(--text-faded);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  header .intro {
+    margin-top: 24px;
+    max-width: 680px;
+    font-size: 16px;
+    color: var(--text-dim);
+  }
+
+  /* ───── COMPONENT BLOCK ───── */
+  .component {
+    border-bottom: 1px solid var(--border);
+    padding: 72px 0;
+  }
+  .component:last-child { border-bottom: none; }
+
+  .component-head {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 24px;
+    margin-bottom: 40px;
+    align-items: baseline;
+  }
+  .component-num {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 28px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .component-title h2 {
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .component-title h2 .code {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 22px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .component-title p {
+    font-size: 15px;
+    color: var(--text-dim);
+    max-width: 720px;
+  }
+
+  .component-grid {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 56px;
+    align-items: start;
+  }
+  .preview {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 48px 32px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .preview.dark { background: var(--bg-dark); }
+  .preview.soft { background: var(--bg-soft); }
+  .preview .label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+    margin-bottom: -16px;
+  }
+  .preview.dark .label { color: rgba(247, 244, 238, 0.55); }
+
+  .specs {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 28px 28px;
+  }
+  .specs h4 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .specs dl {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 8px 16px;
+    font-size: 13px;
+  }
+  .specs dt {
+    color: var(--text-faded);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+  }
+  .specs dd {
+    color: var(--text);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+  }
+  .specs .note {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 980px) {
+    .component-grid { grid-template-columns: 1fr; gap: 24px; }
+  }
+
+  /* ───────────────── COMPONENT STYLES (from main mock) ───────────────── */
+
+  /* Button */
+  .btn {
+    padding: 17px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--accent); color: var(--bg); }
+  .btn.dark { background: var(--bg); color: var(--text); }
+  .btn.dark:hover { background: var(--accent-light); color: var(--text); }
+
+  /* Newsletter Signup */
+  .signup {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 460px;
+  }
+  .signup input {
+    flex: 1;
+    padding: 17px 18px;
+    font-size: 15px;
+    font-family: inherit;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    color: var(--text);
+    outline: none;
+  }
+  .signup input::placeholder { color: var(--text-faded); }
+  .signup-wrap { width: 100%; max-width: 460px; }
+  .signup-meta {
+    font-size: 12px;
+    color: var(--text-faded);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  .preview.dark .signup input { background: rgba(247, 244, 238, 0.95); }
+  .preview.dark .signup-meta { color: rgba(247, 244, 238, 0.6); }
+
+  /* Phase Badges */
+  .phase {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .phase-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .phase-sweet { color: #4a7a3a; }
+  .phase-dream { color: #8a8275; }
+  .phase-decide { color: #b8762a; }
+  .phase-last { color: #c0552a; }
+  .phase-late { color: #9a9285; }
+  .phase-now { color: #5a8aa8; }
+  .phase-sweet .phase-dot { animation: phasePulse 2.4s ease-in-out infinite; }
+  @keyframes phasePulse {
+    0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(168, 200, 154, 0.6); }
+    50%      { opacity: 0.5; transform: scale(0.85); box-shadow: 0 0 0 5px rgba(168, 200, 154, 0); }
+  }
+  .phase-row { display: flex; gap: 20px; flex-wrap: wrap; }
+
+  /* BrückentagCard */
+  .card {
+    background: var(--bg-card);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    width: 320px;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+  .card-image {
+    aspect-ratio: 4/3;
+    background-size: cover;
+    background-position: center;
+    filter: brightness(0.97);
+    transition: filter 0.3s ease;
+  }
+  .card:hover .card-image { filter: brightness(1.0); }
+  .card-body { padding: 22px 24px 26px; }
+  .card-eyebrow {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .card-title em {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-weight: 400;
+  }
+  .card-sub {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 18px;
+  }
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .card-tag {
+    color: var(--text-faded);
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+  }
+
+  /* Hebel Item */
+  .hebel-stat { display: flex; gap: 40px; padding: 20px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .hebel-item { display: flex; flex-direction: column; gap: 4px; }
+  .hebel-value {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .hebel-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faded);
+  }
+
+  /* Promise Pillar */
+  .pillar {
+    border-top: 1px solid var(--border-strong);
+    padding-top: 24px;
+    max-width: 280px;
+  }
+  .pillar .num {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: block;
+  }
+  .pillar h3 {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .pillar p { font-size: 15px; color: var(--text-dim); line-height: 1.6; }
+
+  /* Expectation Item */
+  .expectation-list {
+    list-style: none;
+    counter-reset: item;
+    border-top: 1px solid rgba(247, 244, 238, 0.15);
+    width: 100%;
+    max-width: 480px;
+  }
+  .preview.dark .expectation-list { color: rgba(247, 244, 238, 0.78); }
+  .expectation-list li {
+    counter-increment: item;
+    padding: 18px 0;
+    border-bottom: 1px solid rgba(247, 244, 238, 0.1);
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 16px;
+    font-size: 15px;
+    color: rgba(247, 244, 238, 0.78);
+    align-items: baseline;
+  }
+  .expectation-list li::before {
+    content: counter(item, decimal-leading-zero);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--accent-light);
+  }
+
+  /* Mail Snippet */
+  .mail-frame {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 8px 24px rgba(26, 22, 18, 0.06);
+  }
+  .mail-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-faded);
+  }
+  .mail-from { display: flex; align-items: center; gap: 8px; }
+  .mail-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .mail-from strong { color: var(--text); font-size: 13px; }
+  .mail-date {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 12px;
+  }
+  .mail-body { padding: 20px 24px; }
+  .mail-subject {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    margin-bottom: 4px;
+  }
+  .mail-subject em {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-weight: 400;
+  }
+  .mail-preheader {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    margin-bottom: 16px;
+  }
+  .trip-list { display: flex; flex-direction: column; gap: 14px; }
+  .trip-item {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+  .trip-image {
+    width: 56px;
+    height: 56px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 2px;
+  }
+  .trip-mode {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .trip-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; letter-spacing: -0.005em; }
+  .trip-detail { font-size: 11px; color: var(--text-dim); }
+  .trip-price { font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .trip-price-sub { font-size: 10px; color: var(--text-faded); font-weight: 400; display: block; }
+
+  /* Token Showcase */
+  .token-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+  }
+  .swatch {
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .swatch-color {
+    height: 80px;
+    border-bottom: 1px solid var(--border);
+  }
+  .swatch-info {
+    padding: 12px 14px;
+  }
+  .swatch-name {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+  .swatch-hex {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    color: var(--text-faded);
+  }
+  @media (max-width: 880px) {
+    .token-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* Typo Showcase */
+  .typo-stack > div {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 24px;
+    align-items: baseline;
+  }
+  .typo-stack > div:last-child { border-bottom: none; }
+  .typo-name {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--text-faded);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .typo-h1 { font-size: 56px; font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
+  .typo-h2 { font-size: 36px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.1; }
+  .typo-h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+  .typo-body { font-size: 17px; color: var(--text-dim); }
+  .typo-lead { font-size: 19px; }
+  .typo-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-faded); }
+  .typo-italic { font-family: "Newsreader", serif; font-style: italic; font-size: 22px; color: var(--accent); }
+  .typo-hebel { font-family: "Newsreader", serif; font-style: italic; font-size: 32px; color: var(--accent); letter-spacing: -0.02em; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="meta">Bridgedays · Component Spec · 27.05.2026</div>
+    <h1>Framer Component Spec Sheet</h1>
+    <p class="intro">8 Komponenten plus globale Tokens, isoliert dargestellt mit Maßen und Verhalten. Jede Komponente entspricht 1:1 einem Framer-Component-Setup. Du baust sie in dieser Reihenfolge nach.</p>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════════════════
+     GLOBAL TOKENS
+     ════════════════════════════════════════════════════════ -->
+<section class="component">
+  <div class="container">
+    <div class="component-head">
+      <span class="component-num">№ 00</span>
+      <div class="component-title">
+        <h2>Global Tokens</h2>
+        <p>Setze diese als Framer Variables an. Jede Component referenziert nur Variables, nie hartkodierte Werte.</p>
+      </div>
+    </div>
+
+    <h4 style="font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faded); margin-bottom: 16px;">Farb-Tokens</h4>
+    <div class="token-grid" style="margin-bottom: 48px;">
+      <div class="swatch"><div class="swatch-color" style="background:#f7f4ee;"></div><div class="swatch-info"><div class="swatch-name">bg</div><div class="swatch-hex">#f7f4ee</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#ffffff; border-bottom: 1px solid #e8e2d6;"></div><div class="swatch-info"><div class="swatch-name">bgCard</div><div class="swatch-hex">#ffffff</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#ede7d9;"></div><div class="swatch-info"><div class="swatch-name">bgSoft</div><div class="swatch-hex">#ede7d9</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#1a1612;"></div><div class="swatch-info"><div class="swatch-name">bgDark / text</div><div class="swatch-hex">#1a1612</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#5c554a;"></div><div class="swatch-info"><div class="swatch-name">textDim</div><div class="swatch-hex">#5c554a</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#8a8275;"></div><div class="swatch-info"><div class="swatch-name">textFaded</div><div class="swatch-hex">#8a8275</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#e8e2d6;"></div><div class="swatch-info"><div class="swatch-name">border</div><div class="swatch-hex">#e8e2d6</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#d4cdb9;"></div><div class="swatch-info"><div class="swatch-name">borderStrong</div><div class="swatch-hex">#d4cdb9</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#2d4a3a;"></div><div class="swatch-info"><div class="swatch-name">accent</div><div class="swatch-hex">#2d4a3a</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#d8c89a;"></div><div class="swatch-info"><div class="swatch-name">accentLight</div><div class="swatch-hex">#d8c89a</div></div></div>
+    </div>
+
+    <h4 style="font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faded); margin-bottom: 16px;">Phasen-Tokens</h4>
+    <div class="token-grid" style="margin-bottom: 48px;">
+      <div class="swatch"><div class="swatch-color" style="background:#4a7a3a;"></div><div class="swatch-info"><div class="swatch-name">phaseSweet</div><div class="swatch-hex">#4a7a3a</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#8a8275;"></div><div class="swatch-info"><div class="swatch-name">phaseDream</div><div class="swatch-hex">#8a8275</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#b8762a;"></div><div class="swatch-info"><div class="swatch-name">phaseDecide</div><div class="swatch-hex">#b8762a</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#c0552a;"></div><div class="swatch-info"><div class="swatch-name">phaseLast</div><div class="swatch-hex">#c0552a</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#9a9285;"></div><div class="swatch-info"><div class="swatch-name">phaseLate</div><div class="swatch-hex">#9a9285</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#5a8aa8;"></div><div class="swatch-info"><div class="swatch-name">phaseNow</div><div class="swatch-hex">#5a8aa8</div></div></div>
+    </div>
+
+    <h4 style="font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faded); margin-bottom: 16px;">Typografie-Stack</h4>
+    <div class="typo-stack" style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 2px; padding: 24px 32px;">
+      <div><div class="typo-name">H1 Hero</div><div class="typo-h1">Dein Reisejahr</div></div>
+      <div><div class="typo-name">H2 Section</div><div class="typo-h2">Was vom Jahr 2026</div></div>
+      <div><div class="typo-name">H3 Card</div><div class="typo-h3">Christi Himmelfahrt</div></div>
+      <div><div class="typo-name">Lead</div><div class="typo-lead">Eine ehrliche Mail pro Woche.</div></div>
+      <div><div class="typo-name">Body</div><div class="typo-body">Drei kuratierte Vorschläge pro Brückentag.</div></div>
+      <div><div class="typo-name">Italic Accent</div><div class="typo-italic">auf einer Seite.</div></div>
+      <div><div class="typo-name">Hebel Number</div><div class="typo-hebel">29</div></div>
+      <div><div class="typo-name">Eyebrow</div><div class="typo-eyebrow">Brückentage Bayern · Live-Status</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     1. BUTTON
+     ════════════════════════════════════════════════════════ -->
+<section class="component">
+  <div class="container">
+    <div class="component-head">
+      <span class="component-num">№ 01</span>
+      <div class="component-title">
+        <h2>Button <span class="code">·Button</span></h2>
+        <p>CTA-Button mit Light/Dark-Variant. Verwendet in Newsletter-Form und allen Action-Stellen.</p>
+      </div>
+    </div>
+
+    <div class="component-grid">
+      <div class="preview">
+        <span class="label">Light Variant — auf hellem BG</span>
+        <button class="btn">Mich eintragen</button>
+        <button class="btn" style="opacity: 0.7;">Hover-State</button>
+      </div>
+      <div class="specs">
+        <h4>Spec</h4>
+        <dl>
+          <dt>Padding</dt><dd>17 / 24</dd>
+          <dt>Radius</dt><dd>2px</dd>
+          <dt>Font</dt><dd>Inter 14 / 600</dd>
+          <dt>Letter</dt><dd>0.01em</dd>
+          <dt>Default BG</dt><dd>text (#1a1612)</dd>
+          <dt>Default Fg</dt><dd>bg (#f7f4ee)</dd>
+          <dt>Hover BG</dt><dd>accent (#2d4a3a)</dd>
+          <dt>Transition</dt><dd>0.15s</dd>
+          <dt>Active</dt><dd>translateY(1px)</dd>
+        </dl>
+        <div class="note">In Framer: 2 Variants (light / dark). Auf Variant „dark" tauschen BG und Fg, Hover-BG wird accentLight.</div>
+      </div>
+    </div>
+
+    <div class="component-grid" style="margin-top: 32px;">
+      <div class="preview dark">
+        <span class="label">Dark Variant — auf bgDark</span>
+        <button class="btn dark">Mich eintragen</button>
+      </div>
+      <div class="specs">
+        <h4>Dark Variant</h4>
+        <dl>
+          <dt>Default BG</dt><dd>bg (#f7f4ee)</dd>
+          <dt>Default Fg</dt><dd>text (#1a1612)</dd>
+          <dt>Hover BG</dt><dd>accentLight (#d8c89a)</dd>
+          <dt>Hover Fg</dt><dd>text (#1a1612)</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     2. NEWSLETTER SIGNUP
+     ════════════════════════════════════════════════════════ -->
+<section class="component">
+  <div class="container">
+    <div class="component-head">
+      <span class="component-num">№ 02</span>
+      <div class="component-title">
+        <h2>NewsletterSignup <span class="code">·NewsletterSignup</span></h2>
+        <p>Input + Button + Mikro-Meta. Erscheint 2× auf der Seite: Hero (Dark) und CTA-Sektion (Dark). Mobile: Stack vertikal.</p>
+      </div>
+    </div>
+
+    <div class="component-grid">
+      <div class="preview">
+        <span class="label">Light Variant</span>
+        <div class="signup-wrap">
+          <form class="signup" onsubmit="event.preventDefault();">
+            <input type="email" placeholder="deine@email.de" />
+            <button type="submit" class="btn">Mich eintragen</button>
+          </form>
+          <div class="signup-meta">Wöchentlich. Kein Spam. Abmeldung in einer Sekunde.</div>
+        </div>
+      </div>
+      <div class="specs">
+        <h4>Input</h4>
+        <dl>
+          <dt>Padding</dt><dd>17 / 18</dd>
+          <dt>Font</dt><dd>Inter 15 / 400</dd>
+          <dt>Radius</dt><dd>2px</dd>
+          <dt>Border</dt><dd>1px borderStrong</dd>
+          <dt>Focus</dt><dd>border = accent</dd>
+        </dl>
+        <h4 style="margin-top: 20px;">Layout</h4>
+        <dl>
+          <dt>Gap</dt><dd>8px</dd>
+          <dt>Max-W</dt><dd>460px</dd>
+          <dt>Mobile</dt><dd>Stack vertikal</dd>
+        </dl>
+        <div class="note">In Framer: Form-Element + Input + Button-Component-Instanz. Action: MailerLite (über Integration).</div>
+      </div>
+    </div>
+
+    <div class="component-grid" style="margin-top: 32px;">
+      <div class="preview dark">
+        <span class="label">Dark Variant — Hero + CTA-Sektion</span>
+        <div class="signup-wrap">
+          <form class="signup" onsubmit="event.preventDefault();">
+            <input type="email" placeholder="deine@email.de" />
+            <button type="submit" class="btn dark">Mich eintragen</button>
+          </form>
+          <div class="signup-meta">Wöchentlich. Kein Spam. Abmeldung in einer Sekunde.</div>
+        </div>
+      </div>
+      <div class="specs">
+        <h4>Dark Variant</h4>
+        <dl>
+          <dt>Input BG</dt><dd>rgba(247,244,238,0.95)</dd>
+          <dt>Meta Color</dt><dd>rgba(247,244,238,0.6)</dd>
+          <dt>Button</dt><dd>Dark Variant</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     3. PHASE BADGE
+     ════════════════════════════════════════════════════════ -->
+<section class="component">
+  <div class="container">
+    <div class="component-head">
+      <span class="component-num">№ 03</span>
+      <div class="component-title">
+        <h2>PhaseBadge <span class="code">·PhaseBadge</span></h2>
+        <p>Punkt + Label. 6 Variants entsprechen den 6 Brückentag-Phasen. „Sweet Spot" pulsiert mit Glow-Ring — semantisches Signal: jetzt buchen.</p>
+      </div>
+    </div>
+
+    <div class="component-grid">
+      <div class="preview" style="gap: 18px;">
+        <span class="label">Alle 6 Varianten</span>
+        <div class="phase-row">
+          <span class="phase phase-dream"><span class="phase-dot"></span>Träumen</span>
+          <span class="phase phase-sweet"><span class="phase-dot"></span>Sweet Spot</span>
+          <span class="phase phase-decide"><span class="phase-dot"></span>Entscheiden</span>
+          <span class="phase phase-last"><span class="phase-dot"></span>Letzte Chance</span>
+          <span class="phase phase-late"><span class="phase-dot"></span>Zu spät</span>
+          <span class="phase phase-now"><span class="phase-dot"></span>Läuft jetzt</span>
+        </div>
+      </div>
+      <div class="specs">
+        <h4>Spec</h4>
+        <dl>
+          <dt>Dot</dt><dd>7×7px, 50% radius</dd>
+          <dt>Gap</dt><dd>7px</dd>
+          <dt>Label</dt><dd>Inter 11 / 600</dd>
+          <dt>Letter</dt><dd>0.1em UPPER</dd>
+          <dt>Color</dt><dd>currentColor (Phase)</dd>
+        </dl>
+        <h4 style="margin-top: 20px;">Sweet Spot Puls</h4>
+        <dl>
+          <dt>Dauer</dt><dd>2.4s</dd>
+          <dt>Scale</dt><dd>1.0 → 0.85</dd>
+          <dt>Opacity</dt><dd>1 → 0.5</dd>
+          <dt>Glow</dt><dd>0 → 5px fade</dd>
+          <dt>Loop</dt><dd>infinite</dd>
+        </dl>
+        <div class="note">In Framer: Component mit Variants pro Phase. Sweet-Spot-Puls als Built-in Loop Animation auf Dot-Layer.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     4. BRÜCKENTAG CARD
+     ════════════════════════════════════════════════════════ -->
+<section class="component">
+  <div class="container">
+    <div class="component-head">
+      <span class="component-num">№ 04</span>
+      <div class="component-title">
+        <h2>BrückentagCard <span class="code">·BrueckentagCard</span></h2>
+        <p>Die zentrale Component der Landingpage. Erscheint 6× im 3×2-Grid. Hover-Lift, Foto-Helligkeit, Phase-Badge unten rechts.</p>
+      </div>
+    </div>
+
+    <div class="component-grid">
+      <div class="preview" style="align-items: center;">
+        <span class="label">Live-Preview (Hover-fähig)</span>
+        <article class="card">
+          <div class="card-image" style="background-image: url('https://images.unsplash.com/photo-1610530460358-dc7a7c8ad0f1?auto=format&fit=crop&w=900&q=80');"></div>
+          <div class="card-body">
+            <div class="card-eyebrow">In 8 Tagen · 1 Urlaubstag → 4 freie Tage</div>
+            <h3 class="card-title">Fronleichnam</h3>
+            <div class="card-sub">4.–7. Juni 2026 · Tegernsee, Bad Aibling, Bayerischer Wald</div>
+            <div class="card-meta">
+              <span class="card-tag">Wellness · Bayern</span>
+              <span class="phase phase-last"><span class="phase-dot"></span>Letzte Chance</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="specs">
+        <h4>Card</h4>
+        <dl>
+          <dt>Width</dt><dd>flex (3 col Grid)</dd>
+          <dt>BG</dt><dd>bgCard</dd>
+          <dt>Radius</dt><dd>2px</dd>
+          <dt>Shadow</dt><dd>soft → hover</dd>
+          <dt>Hover Y</dt><dd>-4px</dd>
+          <dt>Transition</dt><dd>0.3s ease</dd>
+        </dl>
+        <h4 style="margin-top: 20px;">Image</h4>
+        <dl>
+          <dt>Aspect</dt><dd>4:3</dd>
+          <dt>Brightness</dt><dd>0.97 → 1.0</dd>
+        </dl>
+        <h4 style="margin-top: 20px;">Body</h4>
+        <dl>
+          <dt>Padding</dt><dd>22 / 24 / 26</dd>
+          <dt>Eyebrow</dt><dd>Inter 10.5 / 500</dd>
+          <dt>Title</dt><dd>Inter 22 / 500</dd>
+          <dt>Sub</dt><dd>Inter 14 / textDim</dd>
+        </dl>
+        <h4 style="margin-top: 20px;">Meta-Footer</h4>
+        <dl>
+          <dt>Border-T</dt><dd>1px border</dd>
+          <dt>Padding-T</dt><dd>16px</dd>
+          <dt>Justify</dt><dd>space-between</dd>
+        </dl>
+        <div class="note">Props: image / eyebrow / title (mit em-tag) / subtitle / tag / phase. Phase ist ein PhaseBadge-Instance.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     5. HEBEL ITEM
+     ════════════════════════════════════════════════════════ -->
+<section class="component">
+  <div class="container">
+    <div class="component-head">
+      <span class="component-num">№ 05</span>
+      <div class="component-title">
+        <h2>HebelItem <span class="code">·HebelItem</span></h2>
+        <p>Hebel-Stat-Element. Erscheint 3× nebeneinander unter der „Was vom Jahr 2026"-Headline. Zahl in Italic-Serif, Label klein Uppercase.</p>
+      </div>
+    </div>
+
+    <div class="component-grid">
+      <div class="preview">
+        <span class="label">Stat-Reihe wie auf der Landingpage</span>
+        <div class="hebel-stat">
+          <div class="hebel-item">
+            <span class="hebel-value">29</span>
+            <span class="hebel-label">Freie Tage ab heute planbar</span>
+          </div>
+          <div class="hebel-item">
+            <span class="hebel-value">10</span>
+            <span class="hebel-label">Urlaubstage dafür nötig</span>
+          </div>
+          <div class="hebel-item">
+            <span class="hebel-value">3</span>
+            <span class="hebel-label">Fenster 2026 verbleibend</span>
+          </div>
+        </div>
+      </div>
+      <div class="specs">
+        <h4>Item</h4>
+        <dl>
+          <dt>Gap</dt><dd>4px (vertical)</dd>
+          <dt>Value</dt><dd>Newsreader Italic 32 / 500</dd>
+          <dt>Color</dt><dd>accent</dd>
+          <dt>Label</dt><dd>Inter 10.5 / 500</dd>
+          <dt>Letter</dt><dd>0.14em UPPER</dd>
+        </dl>
+        <h4 style="margin-top: 20px;">Container</h4>
+        <dl>
+          <dt>Gap</dt><dd>40px</dd>
+          <dt>Border-T+B</dt><dd>1px border</dd>
+          <dt>Padding</dt><dd>20 vertical</dd>
+        </dl>
+        <div class="note">Props: value (string) / label (string). Value kann auch „4 + 2" oder „29+" sein.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     6. PROMISE PILLAR
+     ════════════════════════════════════════════════════════ -->
+<section class="component">
+  <div class="container">
+    <div class="component-head">
+      <span class="component-num">№ 06</span>
+      <div class="component-title">
+        <h2>PromisePillar <span class="code">·PromisePillar</span></h2>
+        <p>3× nebeneinander in der „Warum Bridgedays"-Sektion. Nummer in Italic-Serif, H3 + Body.</p>
+      </div>
+    </div>
+
+    <div class="component-grid">
+      <div class="preview">
+        <span class="label">3 Pillars nebeneinander</span>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; width: 100%;">
+          <div class="pillar">
+            <span class="num">№ 01</span>
+            <h3>Drei Vorschläge pro Brückentag.</h3>
+            <p>Einmal Auto, einmal Flug, einmal Wellness. Echte Preise.</p>
+          </div>
+          <div class="pillar">
+            <span class="num">№ 02</span>
+            <h3>Brückentage für Bayern.</h3>
+            <p>Fronleichnam, Allerheiligen, Mariä Himmelfahrt — kennen wir.</p>
+          </div>
+          <div class="pillar">
+            <span class="num">№ 03</span>
+            <h3>Keine erfundene Knappheit.</h3>
+            <p>Wir schreiben nicht „nur noch 2 Zimmer!", wenn es nicht stimmt.</p>
+          </div>
+        </div>
+      </div>
+      <div class="specs">
+        <h4>Pillar</h4>
+        <dl>
+          <dt>Border-T</dt><dd>1px borderStrong</dd>
+          <dt>Padding-T</dt><dd>24px</dd>
+          <dt>Num</dt><dd>Newsreader Italic 14</dd>
+          <dt>Num Color</dt><dd>accent</dd>
+          <dt>H3</dt><dd>Inter 19 / 600</dd>
+          <dt>Body</dt><dd>Inter 15 / textDim</dd>
+        </dl>
+        <div class="note">Props: num (string) / title / body. Mobile: 1-spaltig statt 3.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     7. EXPECTATION ITEM
+     ════════════════════════════════════════════════════════ -->
+<section class="component">
+  <div class="container">
+    <div class="component-head">
+      <span class="component-num">№ 07</span>
+      <div class="component-title">
+        <h2>ExpectationItem <span class="code">·ExpectationItem</span></h2>
+        <p>Trust-Liste in der CTA-Sektion. 4 Punkte, automatische Nummerierung, klein und ruhig.</p>
+      </div>
+    </div>
+
+    <div class="component-grid">
+      <div class="preview dark">
+        <span class="label">In CTA-Sektion (auf bgDark)</span>
+        <ol class="expectation-list">
+          <li>Du bekommst die nächste Mail am kommenden Donnerstag.</li>
+          <li>Sie ist auf Süddeutschland und kinderlose Pärchen zugeschnitten.</li>
+          <li>Wir verdienen Geld über Affiliate-Links — das steht unter jedem Link offen drin.</li>
+          <li>Du kannst dich mit einem Klick abmelden, das tracken wir nicht.</li>
+        </ol>
+      </div>
+      <div class="specs">
+        <h4>Item</h4>
+        <dl>
+          <dt>Grid</dt><dd>32px / 1fr</dd>
+          <dt>Gap</dt><dd>16px</dd>
+          <dt>Padding</dt><dd>18 vertical</dd>
+          <dt>Border-B</dt><dd>1px rgba(.., 0.1)</dd>
+          <dt>Counter</dt><dd>Newsreader Italic 13</dd>
+          <dt>Counter Color</dt><dd>accentLight</dd>
+          <dt>Label</dt><dd>Inter 15 / rgba(.., 0.78)</dd>
+        </dl>
+        <div class="note">Auto-Counter mit `decimal-leading-zero`. In Framer: list-style mit kursiver Counter-Komponente — oder manuell als Pro-Item-Layer.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     8. MAIL SNIPPET
+     ════════════════════════════════════════════════════════ -->
+<section class="component">
+  <div class="container">
+    <div class="component-head">
+      <span class="component-num">№ 08</span>
+      <div class="component-title">
+        <h2>MailSnippet <span class="code">·MailSnippet</span></h2>
+        <p>Beweis-Block in der Mail-Sektion. Visuelles Mockup einer Bridgedays-Mail. Header + Body + 3 TripItems + Footer.</p>
+      </div>
+    </div>
+
+    <div class="component-grid">
+      <div class="preview soft">
+        <span class="label">Mail-Frame mit 2 TripItems</span>
+        <div class="mail-frame">
+          <div class="mail-header">
+            <div class="mail-from">
+              <div class="mail-avatar">B</div>
+              <strong>Bridgedays</strong>
+            </div>
+            <div class="mail-date">Do · 28. Mai 2026</div>
+          </div>
+          <div class="mail-body">
+            <div class="mail-subject">Fronleichnam — <em>noch 7 Tage.</em></div>
+            <div class="mail-preheader">Letzte Chance auf Wellness in Bayern.</div>
+            <div class="trip-list">
+              <div class="trip-item">
+                <div class="trip-image" style="background-image: url('https://images.unsplash.com/photo-1610530460358-dc7a7c8ad0f1?auto=format&fit=crop&w=300&q=80');"></div>
+                <div>
+                  <div class="trip-mode">Wellness · 2h Auto</div>
+                  <div class="trip-title">Allgäu Sonne · Oberstaufen</div>
+                  <div class="trip-detail">3 Nächte · DZ Berg · 4.–7. Juni</div>
+                </div>
+                <div class="trip-price">2.040 €<span class="trip-price-sub">für 2 Pers.</span></div>
+              </div>
+              <div class="trip-item">
+                <div class="trip-image" style="background-image: url('https://images.unsplash.com/photo-1585208798174-6cedd86e019a?auto=format&fit=crop&w=300&q=80');"></div>
+                <div>
+                  <div class="trip-mode">Flug · MUC → LIS</div>
+                  <div class="trip-title">Lissabon · Memmo Alfama</div>
+                  <div class="trip-detail">3 Nächte · Boutique</div>
+                </div>
+                <div class="trip-price">1.890 €<span class="trip-price-sub">für 2 Pers.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="specs">
+        <h4>Mail-Frame</h4>
+        <dl>
+          <dt>Max-W</dt><dd>720px</dd>
+          <dt>BG</dt><dd>bgCard</dd>
+          <dt>Radius</dt><dd>2px</dd>
+          <dt>Shadow</dt><dd>0 24px 60px rgba</dd>
+        </dl>
+        <h4 style="margin-top: 20px;">Header</h4>
+        <dl>
+          <dt>Padding</dt><dd>20 / 28</dd>
+          <dt>Avatar</dt><dd>28px, BG=accent</dd>
+          <dt>Date</dt><dd>Newsreader Italic 13</dd>
+        </dl>
+        <h4 style="margin-top: 20px;">Body</h4>
+        <dl>
+          <dt>Padding</dt><dd>36 / 40 / 40</dd>
+          <dt>Subject</dt><dd>Inter 22 / 500</dd>
+          <dt>Preheader</dt><dd>Newsreader italic 14</dd>
+        </dl>
+        <h4 style="margin-top: 20px;">TripItem</h4>
+        <dl>
+          <dt>Grid</dt><dd>80 / 1fr / auto</dd>
+          <dt>Image</dt><dd>80×80, radius 2</dd>
+          <dt>Mode</dt><dd>Inter 10 / 600 accent</dd>
+          <dt>Title</dt><dd>Inter 16 / 600</dd>
+          <dt>Price</dt><dd>Inter 13 / 600</dd>
+        </dl>
+        <div class="note">TripItem als eigene Sub-Component. Mail-Snippet hat 3 Slots für TripItems.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════════════════════════ -->
+<footer style="padding: 56px 0; border-top: 1px solid var(--border); background: var(--bg);">
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; font-size: 13px; color: var(--text-faded);">
+      <div style="font-family: 'Newsreader', serif; font-style: italic; font-size: 14px;">Bridgedays Component Spec · für Framer-Übertrag</div>
+      <div>Quelle: landingpage-bridgedays-curated.html</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
