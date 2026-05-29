@@ -2,10 +2,10 @@ import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
 /**
- * Proxy (Next.js 16+ — replaces middleware convention).
+ * Middleware (Next.js 15 — Edge Runtime).
  * Aktualisiert Supabase Auth-Cookies bei jedem Request.
  */
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   return await updateSession(request);
 }
 
